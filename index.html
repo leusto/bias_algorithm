@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viés e XAI para o Direito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal, didático, sóbrio — aula para profissionais do Direito.
+   IDEA: um caderno de laudo técnico: cada slide é uma "peça" com cabeçalho institucional e evidência.
+   PICTURE: painéis de simulação com dados sintéticos, grandes, à direita dos controles.
+   COLOUR and TYPE: oxford blue #0b1f4b, papel branco, magenta #e0115f para o resultado; grupo A azul, grupo B laranja. Red Hat Display + Red Hat Text.
+   LAYOUT: palco 16:9 (1280×720) escalado; abaixo de 700px os slides viram rolagem vertical. */
+:root{color-scheme:light dark;
+--bg:light-dark(#dcdfe3,#0a0e13);--paper:light-dark(#ffffff,#181f28);--ink:light-dark(#1F2730,#eef0f2);
+--mute:light-dark(#5a636e,#a3abb5);--line:light-dark(#d4d8dd,#2c3540);--soft:light-dark(#F1F2F4,#1f2731);
+--navy:#151E28;--mag:light-dark(#CC1230,#ff5a70);--ga:light-dark(#1f64c8,#5ea3ff);--gb:light-dark(#d06a00,#ffa040);
+--ok:light-dark(#17805a,#45c28c);--okbg:light-dark(#dff3ea,#0f3326);--badbg:light-dark(#fbe4e7,#3a1219)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 'Barlow',system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Barlow',system-ui,sans-serif;text-wrap:balance;margin:0}
+p{margin:0 0 .6em}
+.stage{position:absolute;left:50%;top:calc(50% - 26px);width:1280px;height:720px;transform-origin:center}
+.slide{position:absolute;inset:0;background:var(--paper);display:none;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+.slide.on{display:flex}
+.slide>header{background:var(--navy);color:#fff;padding:20px 48px 18px;flex:none;display:flex;align-items:center;gap:24px;border-bottom:5px solid #CC1230}.slide>header>div:first-child{flex:1}.hlogo{width:52px;height:52px;flex:none;display:block}.hlogo svg,.clogo svg{width:100%;height:100%;display:block}
+.kick{font:600 15px 'Barlow';color:#C7CBD0;margin:0 0 4px}
+.slide h2{font-weight:700;font-size:34px;line-height:1.08;color:#fff}
+.body{flex:1;padding:24px 48px 22px;display:grid;gap:26px;min-height:0;align-content:start}
+.c2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pan{grid-template-columns:340px minmax(0,1fr)}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h3{font-size:19px;margin-bottom:6px}
+.tag{display:inline-block;font:600 13px 'Barlow';padding:2px 9px;border-radius:3px;background:var(--navy);color:#fff;margin-bottom:8px}
+.tag.m{background:var(--mag)}
+.mute{color:var(--mute)}.small{font-size:14px}.src{font-size:13px;color:var(--mute);margin-top:auto}
+ul.l{margin:0;padding-left:1.1em}ul.l li{margin-bottom:.35em}
+.big{font:800 clamp(34px,4vw,52px)/1 'Barlow';color:var(--mag)}
+.cover{background:var(--navy);color:#fff;justify-content:center;padding:0 90px 60px}
+.cover h1{font-size:54px;line-height:1.04;font-weight:800;max-width:900px}
+.cover .sub{font-size:22px;color:#D5D9DE;max-width:820px;margin:20px 0 40px}
+.cover .who{font-size:17px;color:#fff;border-top:1px solid #3a4552;padding-top:18px;max-width:820px}
+.cover .q{font:700 38px/1.15 'Barlow';max-width:960px;color:#fff}
+.cover .q em{font-style:normal;color:#ff5a70}
+.cover .accent{width:64px;height:6px;background:#CC1230;margin-bottom:28px}.clogo{width:96px;height:96px;margin-bottom:30px}.inst{display:flex;align-items:center;gap:16px;margin-bottom:34px}.inst .clogo{margin:0;width:72px;height:72px}.inst b{display:block;font:700 21px 'Barlow'}.inst span{font-size:14px;color:#C7CBD0}.cfoot{position:absolute;left:0;right:0;bottom:0;background:#CC1230;color:#fff;padding:16px 90px;display:flex;justify-content:space-between;gap:16px;font-size:15px;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 14px 'Barlow';color:var(--mute)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ctl label{display:block;font-weight:600;font-size:15px;margin:12px 0 2px}
+.ctl label span{float:right;font-variant-numeric:tabular-nums;color:var(--mag)}
+.ctl input[type=range]{width:100%;height:32px;accent-color:var(--mag)}
+.chk{display:flex!important;gap:10px;align-items:center;font-weight:500!important;min-height:40px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--mag)}
+.ctl .hint{font-size:14px;color:var(--mute);margin:4px 0 0}
+button{font:600 15px 'Barlow';border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 14px;min-height:40px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+button.pri{background:var(--mag);border-color:var(--mag);color:#fff}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.fig{position:relative;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px}
+.fig canvas{display:block;width:100%;height:auto}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:6px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.sq{border-radius:2px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:15px;margin:5px 0}
+.track{height:16px;background:var(--line);border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:4px;transition:width .35s}
+.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.ga{color:var(--ga)}.gb{color:var(--gb)}
+.bA{background:var(--ga)}.bB{background:var(--gb)}.bM{background:var(--mag)}.bN{background:var(--navy)}
+.say{border-left:4px solid var(--mag);background:var(--badbg);padding:10px 14px;border-radius:0 8px 8px 0;font-size:15.5px;margin-top:10px}
+.kpis{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:6px}
+.kpi b{display:block;font:800 30px/1.05 'Barlow'}.kpi small{color:var(--mute);font-size:13.5px}
+.flow3{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;align-items:stretch;margin-top:6px}
+.step{background:var(--soft);border:1px solid var(--line);padding:16px;border-radius:10px;position:relative;margin-right:22px}
+.step:not(:last-child)::after{content:"";position:absolute;right:-19px;top:50%;border:9px solid transparent;border-left:12px solid var(--mag);transform:translateY(-50%)}
+.step:last-child{margin-right:0}
+.step b{display:block;font:700 18px 'Barlow';margin-bottom:4px}
+.rules{font-size:14.5px;max-height:340px;overflow:auto}
+.rules div{padding:5px 0;border-bottom:1px dashed var(--line)}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.shap{font-size:15px}
+.shap .sr{display:grid;grid-template-columns:190px minmax(0,1fr) 88px;gap:8px;align-items:center;margin:4px 0}
+.shap .ax{position:relative;height:20px;background:var(--line);border-radius:3px}
+.shap .ax i{position:absolute;top:0;height:100%;border-radius:3px}
+.shap .ax:before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}
+.gauge{display:flex;align-items:baseline;gap:14px}
+.verdict{font:700 20px 'Barlow';padding:4px 12px;border-radius:6px}
+.verdict.y{background:var(--okbg);color:var(--ok)}.verdict.n{background:var(--badbg);color:var(--mag)}
+.cf div{padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.notes{display:none;position:absolute;left:48px;right:48px;bottom:12px;background:#fff8d6;color:#2b2400;border:1px solid #e5d58a;border-radius:8px;padding:10px 14px;font-size:14.5px;z-index:5}
+body.shownotes .slide .notes{display:block}
+.bar{position:fixed;left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--paper);border-top:1px solid var(--line);z-index:10}
+.bar .prog{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.bar .prog i{display:block;height:100%;background:var(--mag);width:0;transition:width .3s}
+#count{font-variant-numeric:tabular-nums;font-weight:600;min-width:70px;text-align:center}
+.sect{background:var(--navy);color:#fff;justify-content:center;padding:0 90px;border-left:14px solid #CC1230}
+.sect .kick{font-size:18px}.sect h2{font-size:52px;font-weight:800;line-height:1.05;max-width:950px}
+.sect p{font-size:21px;color:#D5D9DE;max-width:820px;margin-top:18px}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pair .row{grid-template-columns:110px minmax(0,1fr) 62px}
+/* escala ampliada para projeção */
+.slide{font-size:20px;line-height:1.45}
+.slide h2{font-size:40px}
+.kick{font-size:17px}
+.body{padding:26px 48px 24px;gap:24px}
+.card{padding:18px 20px}.card h3{font-size:23px}
+.tag{font-size:15px}
+.small{font-size:16.5px}.src{font-size:15px}
+.hint,.ctl .hint{font-size:16px}
+table{font-size:18px}th{font-size:16px}th,td{padding:10px 12px}
+.ctl label{font-size:17.5px;margin:14px 0 2px}
+.chk{font-size:18px}
+button{font-size:17px}
+.legend{font-size:16px}
+.row{font-size:17.5px;grid-template-columns:130px minmax(0,1fr) 72px}
+.say{font-size:18.5px}
+.kpi b{font-size:36px}.kpi small{font-size:15.5px}
+.step b{font-size:22px}.step{font-size:18px}
+.rules{font-size:16.5px}
+.mono{font-size:15px}
+.shap{font-size:17px}
+.shap .sr{grid-template-columns:200px minmax(0,1fr) 96px}
+.cf div{font-size:17.5px}
+.verdict{font-size:23px}
+.cover h1{font-size:62px}.cover .sub{font-size:26px}.cover .who{font-size:20px}.cover .q{font-size:44px}
+.inst b{font-size:24px}.inst span{font-size:16px}.cfoot{font-size:18px}
+.sect .kick{font-size:21px}.sect h2{font-size:60px}.sect p{font-size:25px;max-width:960px}
+.pan{grid-template-columns:370px minmax(0,1fr)}
+.lg{font-size:22px}.lg table{font-size:20.5px}.lg th{font-size:17px}.lg .card h3{font-size:25px}.lg .say{font-size:21px}
+.tight{font-size:17.5px;gap:14px!important}.tight .card{padding:13px 18px}.tight .card h3{font-size:21px}.tight p{margin-bottom:.35em}
+.lbl{font:700 17px 'Barlow';color:var(--mag);margin:0 0 14px}
+.timeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+.timeline::before{content:"";position:absolute;left:10%;right:10%;top:14px;height:3px;background:var(--mag)}
+.tl{position:relative;padding:0 12px;text-align:center}
+.tl>i{display:block;width:30px;height:30px;border-radius:50%;background:var(--paper);border:5px solid var(--mag);margin:0 auto 14px;position:relative;z-index:1}
+.tl b{display:block;font:700 23px/1.15 'Barlow';margin-bottom:6px}.tl span{display:block;font-size:18.5px;color:var(--mute)}
+i.em{font-style:italic}
+.impl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.impl>div{border-top:4px solid var(--navy);padding-top:14px}
+.impl b{display:block;font:700 23px/1.2 'Barlow';margin-bottom:8px}
+:root[data-theme=dark] .impl>div{border-color:#C7CBD0}
+.qlist{margin:0;padding:0;list-style:none}.qlist li{font:600 23px/1.28 'Barlow';padding:11px 0 11px 44px;border-bottom:1px solid var(--line);position:relative}
+.qlist li::before{content:"?";position:absolute;left:0;top:12px;width:30px;height:30px;border-radius:50%;background:var(--mag);color:#fff;font:800 19px/30px 'Barlow';text-align:center}
+.hints{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.hints.on{display:grid}
+.hints .card{font-size:16px;padding:12px 14px;line-height:1.35}.hints .card h3{font-size:18px;margin-bottom:4px}
+.langsw{display:flex;gap:8px;margin-top:30px}.langsw button{background:transparent;color:#fff;border-color:#55606c}.langsw button[aria-pressed=true]{background:#CC1230;border-color:#CC1230}
+.endgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:center}
+.me{display:flex;align-items:center;gap:22px;margin-top:30px}
+.photo{width:120px;height:120px;border-radius:50%;background:#2a3542;border:4px solid #CC1230;display:grid;place-items:center;font:800 40px 'Barlow';color:#fff;overflow:hidden;flex:none}.photo img{width:100%;height:100%;object-fit:cover}
+.me b{display:block;font:700 26px 'Barlow'}.me span{display:block;color:#D5D9DE;font-size:19px}
+.qr{background:#fff;padding:14px;border-radius:8px;width:260px}.qr svg{display:block;width:100%;height:auto}.qrcap{color:#D5D9DE;font-size:16px;text-align:center;margin-top:8px}
+body.flow .timeline,body.flow .impl,body.flow .endgrid,body.flow .hints.on{grid-template-columns:minmax(0,1fr)}body.flow .timeline::before{display:none}body.flow .tl{text-align:left;margin-bottom:12px}body.flow .tl>i{margin:0 0 8px}
+/* modo rolagem para telas estreitas */
+body.flow{overflow:auto}
+body.flow .stage{position:static;width:auto;height:auto;transform:none!important;padding:10px}
+body.flow .slide{position:relative;display:flex;margin-bottom:14px;border-radius:10px;box-shadow:none}
+body.flow .bar{display:none}
+body.flow .pan,body.flow .c2,body.flow .c3,body.flow .c4,body.flow .vs{grid-template-columns:minmax(0,1fr)}
+body.flow .body{padding:18px 16px}
+body.flow .slide>header{padding:16px}
+body.flow .slide h2{font-size:26px}
+body.flow .cover,body.flow .sect{padding:40px 20px 90px}body.flow .cfoot{padding:14px 20px}body.flow .hlogo{width:40px;height:40px}
+body.flow .cover h1,body.flow .sect h2{font-size:34px}
+body.flow .flow3{grid-template-columns:minmax(0,1fr)}
+body.flow .step{margin:0 0 22px}
+body.flow .step:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-24px;border:9px solid transparent;border-top:12px solid var(--mag);transform:translateX(-50%)}
+body.flow .notes{position:static;margin:0 16px 16px}
+body.flow .shap .sr{grid-template-columns:120px minmax(0,1fr) 56px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.track i,.bar .prog i{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="stage" id="stage">
+
+<!-- 1 CAPA -->
+<section class="slide cover">
+  <div class="inst"><div class="clogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div><div><b>Centro de Inteligência Artificial Mackenzie</b><span>Universidade Presbiteriana Mackenzie · Faculdade de Computação e Informática</span></div></div>
+  <div class="accent"></div>
+  <h1>Viés e explicabilidade em sistemas de inteligência artificial</h1>
+  <p class="sub">O que o profissional do Direito precisa saber para compreender, questionar e contestar uma decisão automatizada</p>
+  <p class="who">Prof. Dr. Leandro Augusto da Silva · Coordenador do IAM<br><span style="color:#C7CBD0">leandroaugusto.silva@mackenzie.br</span></p>
+  <div class="langsw" role="group" aria-label="Idioma"><button data-lang="pt" aria-pressed="true">Português</button><button data-lang="es" aria-pressed="false">Español</button></div>
+  <div class="cfoot"><span>fci.iam@mackenzie.br</span><span>mackenzie.br/centro-mackenzie-de-ia</span></div>
+  <div class="notes">Use as setas do teclado para navegar. Tecla N mostra/oculta estas notas; tecla F alterna tela cheia.</div>
+</section>
+
+<!-- 2 PERGUNTA-GUIA -->
+<section class="slide">
+  <header><div><p class="kick">Pergunta-guia do curso</p><h2>Se uma decisão automatizada prejudicou seu cliente, o que você pode exigir, contestar e provar?</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body lg">
+    <table class="stack">
+      <thead><tr><th>Parte</th><th>Conteúdo</th><th>Pergunta jurídica</th></tr></thead>
+      <tbody>
+        <tr><td><b>Abertura</b></td><td>O caso COMPAS: um algoritmo de risco nos tribunais norte-americanos</td><td>Quem responde pelo erro?</td></tr>
+        <tr><td><b>Viés</b></td><td>De onde vem o viés; casos documentados; Painéis 1 e 2 (dados sintéticos)</td><td>Há discriminação indireta mesmo sem a variável sensível?</td></tr>
+        <tr><td><b>Modelos</b></td><td>Como um modelo aprende; caixa branca × caixa preta; Painel 3</td><td>É possível saber por que o sistema decidiu?</td></tr>
+        <tr><td><b>Justiça</b></td><td>O dilema das métricas de justiça; Painel 4</td><td>Qual critério de justiça a norma exige?</td></tr>
+        <tr><td><b>Explicabilidade</b></td><td>XAI: SHAP, contrafactuais e seus limites; Painéis 5 e 6</td><td>Uma explicação fornecida pela empresa basta como prova?</td></tr>
+        <tr><td><b>Fechamento</b></td><td>Marco normativo e checklist do advogado</td><td>O que requerer na prática?</td></tr>
+      </tbody>
+    </table>
+    <p class="mute small">Todos os painéis interativos usam dados sintéticos gerados no próprio navegador, criados para fins didáticos. Não representam pessoas reais.</p>
+  </div>
+</section>
+
+<!-- 3 COMPAS CONTEXTO -->
+<section class="slide">
+  <header><div><p class="kick">Abertura · O caso COMPAS (1/3)</p><h2>Um algoritmo que ajuda a decidir quem fica preso</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body lg c2">
+    <div>
+      <p><b>COMPAS</b> (<i>Correctional Offender Management Profiling for Alternative Sanctions</i>) é um software comercial da empresa Northpointe, hoje Equivant, adotado por tribunais e sistemas correcionais de vários estados dos EUA.</p>
+      <ul class="l">
+        <li>Combina um <b>questionário de 137 itens</b> (antecedentes, uso de drogas, emprego, círculo social, atitudes) com o histórico criminal.</li>
+        <li>Produz uma <b>nota de risco de reincidência de 1 a 10</b>: baixo (1–4), médio (5–7) e alto (8–10).</li>
+        <li>É usado em decisões de <b>fiança e prisão provisória</b>, liberdade condicional e, em alguns estados, na <b>fixação da pena</b>.</li>
+        <li><b>Raça não é variável de entrada.</b> O método é <b>segredo comercial</b>.</li>
+      </ul>
+    </div>
+    <div class="card" style="align-self:start">
+      <span class="tag m">Analogia para o direito brasileiro</span>
+      <p style="font-size:19px;line-height:1.4">Imagine um laudo técnico anexado aos autos, que pesa na decisão sobre prisão preventiva, mas cujo método de cálculo a defesa <b>não pode examinar</b>, porque pertence a uma empresa privada.</p>
+      <p class="mute small" style="margin:0">As perguntas que surgem são as mesmas daqui: contraditório, fundamentação, ônus da prova e igualdade.</p>
+    </div>
+  </div>
+  <div class="notes">Pergunte à turma: alguém já tinha ouvido falar do COMPAS? Peça um palpite: o sistema usa raça? (Não usa — e mesmo assim foi acusado de viés racial.)</div>
+</section>
+
+<!-- 4 COMPAS PROPUBLICA -->
+<section class="slide">
+  <header><div><p class="kick">Abertura · O caso COMPAS (2/3)</p><h2>A ProPublica comparou as notas com o que aconteceu de fato</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body c2">
+    <div>
+      <p>Em 2016, a reportagem <i>Machine Bias</i> analisou as notas de <b>mais de 7 mil pessoas presas no condado de Broward, Flórida</b>, em 2013 e 2014, e verificou quem voltou a ser acusado de crime nos dois anos seguintes.</p>
+      <div class="card" style="margin-top:10px">
+        <h3>Pessoas que <u>não</u> reincidiram, mas foram classificadas como risco médio/alto</h3>
+        <div class="pair">
+          <div class="row"><span class="ga">Réus negros</span><div class="track"><i class="bA" style="width:44.9%"></i></div><span class="v">44,9%</span></div>
+          <div class="row"><span class="gb">Réus brancos</span><div class="track"><i class="bB" style="width:23.5%"></i></div><span class="v">23,5%</span></div>
+        </div>
+        <h3 style="margin-top:12px">Pessoas que reincidiram, mas foram classificadas como baixo risco</h3>
+        <div class="pair">
+          <div class="row"><span class="ga">Réus negros</span><div class="track"><i class="bA" style="width:28%"></i></div><span class="v">28,0%</span></div>
+          <div class="row"><span class="gb">Réus brancos</span><div class="track"><i class="bB" style="width:47.7%"></i></div><span class="v">47,7%</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card"><span class="tag">Acusação da ProPublica</span><p style="margin:0">Os <b>erros</b> não se distribuem igualmente: réus negros foram quase duas vezes mais rotulados, injustamente, como perigosos. Réus brancos tiveram mais erros favoráveis.</p></div>
+      <div class="card"><span class="tag">Resposta da Northpointe</span><p style="margin:0">As notas são <b>igualmente calibradas</b>: para uma mesma nota, a taxa de reincidência é semelhante entre negros e brancos. Logo, a nota “significa a mesma coisa” para todos.</p></div>
+      <div class="say"><b>Os dois lados tinham razão nos números.</b> Isso não é contradição: é um limite matemático, que veremos no Painel 4.</div>
+    </div>
+  </div>
+  <div class="notes">Destaque: ninguém fraudou os dados. A controvérsia é sobre QUAL definição de justiça deve prevalecer — uma questão normativa.</div>
+</section>
+
+<!-- 5 COMPAS LOOMIS -->
+<section class="slide">
+  <header><div><p class="kick">Abertura · O caso COMPAS (3/3)</p><h2>Nos tribunais: devido processo diante de um método secreto</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body c2">
+    <div class="card">
+      <span class="tag">State v. Loomis · Suprema Corte de Wisconsin, 2016</span>
+      <ul class="l">
+        <li>A nota COMPAS de Eric Loomis, que o apontava como de alto risco, foi considerada na fixação de sua pena.</li>
+        <li>A defesa alegou violação do devido processo: impossibilidade de examinar o método (segredo comercial) e uso do gênero como fator.</li>
+        <li>O tribunal <b>manteve a sentença</b>, mas impôs condições: a nota não pode ser fator determinante, e o relatório deve advertir o juiz sobre as limitações da ferramenta (método proprietário, validação em outras populações, estudos que apontam possível viés racial).</li>
+        <li>A Suprema Corte dos EUA recusou-se a revisar o caso em 2017.</li>
+      </ul>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <span class="tag m">Dressel &amp; Farid · Science Advances, 2018</span>
+        <p>Pessoas leigas, recrutadas pela internet e com apenas 7 informações sobre cada réu, previram a reincidência com acurácia semelhante à do COMPAS.</p>
+        <div class="kpis"><div class="kpi"><b>≈ 65%</b><small>acurácia do COMPAS</small></div><div class="kpi"><b>≈ 67%</b><small>acurácia dos leigos</small></div></div>
+        <p style="margin:0">Um modelo simples com <b>duas variáveis</b> (idade e número de antecedentes) obteve desempenho equivalente.</p>
+      </div>
+      <div class="say"><b>Lição:</b> complexidade e sigilo não garantiram mais precisão. Opacidade não deve ser aceita como preço inevitável da eficácia.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 SEÇÃO VIÉS -->
+<section class="slide sect">
+  <p class="kick">Parte 1</p>
+  <h2>O que é viés em um modelo de IA, e de onde ele vem</h2>
+  <p>Viés é um <b>erro sistemático</b>, e não aleatório, que recai de forma desigual sobre pessoas ou grupos. Na maioria dos casos ele não é programado: o modelo o <b>aprende</b> com os dados.</p>
+</section>
+
+<!-- 7 ORIGENS -->
+<section class="slide">
+  <header><div><p class="kick">Parte 1 · Viés</p><h2>Quatro portas de entrada do viés</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body lg c4">
+    <div class="card"><span class="tag">Representação</span><h3>Dados desbalanceados</h3><p>Um grupo aparece pouco nos dados de treino. O modelo aprende bem a maioria e erra mais com a minoria, mesmo com “boa acurácia geral”.</p><p class="mute small">Painel 1</p></div>
+    <div class="card"><span class="tag">Proxy</span><h3>Variável substituta</h3><p>Retirar raça ou gênero não basta: CEP, escola, nome ou padrão de consumo podem carregar a mesma informação de forma indireta.</p><p class="mute small">Painel 2</p></div>
+    <div class="card"><span class="tag">Rótulo histórico</span><h3>Aprender o passado</h3><p>Se o modelo é treinado com decisões humanas anteriores, como contratações ou abordagens policiais, ele aprende e automatiza a discriminação contida nelas.</p><p class="mute small">Painel 2</p></div>
+    <div class="card"><span class="tag">Medição e uso</span><h3>Alvo errado ou contexto errado</h3><p>Medir “necessidade de saúde” por “gasto com saúde”, ou aplicar o modelo a uma população diferente daquela em que foi validado.</p><p class="mute small">Casos a seguir</p></div>
+  </div>
+</section>
+
+<!-- 8 CASOS -->
+<section class="slide">
+  <header><div><p class="kick">Parte 1 · Viés</p><h2>Casos documentados</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body c2" style="gap:16px">
+    <div class="card"><span class="tag">Rótulo histórico</span><h3>Recrutamento na Amazon (Reuters, 2018)</h3><p style="margin:0">Um sistema de triagem treinado com dez anos de currículos, majoritariamente masculinos, passou a penalizar candidaturas com termos como “women’s” (por exemplo, “capitã do clube de xadrez feminino”). A empresa abandonou o projeto.</p></div>
+    <div class="card"><span class="tag">Representação</span><h3>Gender Shades (Buolamwini &amp; Gebru, 2018)</h3><p style="margin:0">Classificadores comerciais de gênero por imagem erravam até <b>34,7%</b> das vezes para mulheres de pele escura e no máximo <b>0,8%</b> para homens de pele clara. Os bancos de imagens de treino eram desbalanceados.</p></div>
+    <div class="card"><span class="tag">Medição</span><h3>Algoritmo de saúde nos EUA (Obermeyer et al., Science, 2019)</h3><p style="margin:0">O algoritmo usava o <b>gasto com saúde</b> como proxy da necessidade de cuidado. Como historicamente se gastou menos com pacientes negros, eles precisavam estar mais doentes para receber a mesma pontuação.</p></div>
+    <div class="card"><span class="tag m">Brasil</span><h3>Reconhecimento facial na segurança pública</h3><p style="margin:0">Levantamento da Rede de Observatórios da Segurança (2019) apontou que <b>90,5%</b> das pessoas presas a partir de reconhecimento facial eram negras. Há registros de prisões equivocadas por falso reconhecimento.</p></div>
+  </div>
+</section>
+
+<!-- 9 PAINEL 1 -->
+<section class="slide" data-init="imb">
+  <header><div><p class="kick">Painel 1 · Dados desbalanceados</p><h2>Um grupo quase ausente dos dados de treino</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body pan">
+    <div class="ctl">
+      <p class="small" style="font-size:15px;line-height:1.35"><b>Cenário sintético:</b> modelo de concessão de crédito. Para o <b class="ga">grupo A</b> (trabalhadores formais), a renda comprovada indica bem quem paga. Para o <b class="gb">grupo B</b> (trabalhadores informais), o melhor indicador é o histórico de contas pagas.</p>
+      <label for="imbP">Participação do grupo B no treino <span id="imbPv"></span></label>
+      <input type="range" id="imbP" min="2" max="50" step="1" value="5">
+      <label class="chk"><input type="checkbox" id="imbW"> Reponderar o grupo B no treino</label>
+            <div id="imbOut" style="margin-top:10px"></div>
+    </div>
+    <div>
+      <div class="fig"><canvas id="imbCv" width="760" height="330"></canvas></div>
+      <div class="legend"><span><i class="dot" style="background:var(--ga)"></i>Grupo A</span><span><i class="dot sq" style="background:var(--gb)"></i>Grupo B</span><span>Preenchido = pagou · vazado = não pagou</span><span>Área verde = crédito aprovado pelo modelo</span></div>
+      <div class="say" id="imbSay"></div>
+    </div>
+  </div>
+  <div class="notes">Comece em 5%: a acurácia global parece ótima. Mostre a coluna “bons pagadores negados” do grupo B. Depois suba para 50% e ative a reponderação (cada pessoa do grupo B passa a pesar mais, como se os grupos tivessem o mesmo tamanho).</div>
+</section>
+
+<!-- 10 PAINEL 2 -->
+<section class="slide" data-init="proxy">
+  <header><div><p class="kick">Painel 2 · Proxy e rótulo histórico</p><h2>Retirar a variável sensível não remove o viés</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body pan">
+    <div class="ctl">
+      <p class="small"><b>Cenário sintético:</b> triagem de currículos treinada com contratações passadas. Os dois grupos têm <b>exatamente a mesma distribuição de qualificação</b>. O que muda é como foram tratados no passado e onde moram.</p>
+      <label for="pxBias">Discriminação nas decisões históricas <span id="pxBiasV"></span></label>
+      <input type="range" id="pxBias" min="0" max="2" step="0.1" value="1">
+      <label for="pxCorr">Associação entre bairro (CEP) e grupo <span id="pxCorrV"></span></label>
+      <input type="range" id="pxCorr" min="0" max="0.95" step="0.05" value="0.8">
+      <label class="chk"><input type="checkbox" id="pxSens" checked> Modelo usa o atributo sensível (grupo)</label>
+      <p class="hint">Desmarque para simular a defesa: “retiramos raça/gênero do modelo”.</p>
+    </div>
+    <div>
+      <div class="vs">
+        <div class="card"><h3>Taxa de aprovação por grupo</h3><div id="pxRates"></div></div>
+        <div class="card"><h3>O que o modelo aprendeu a valorizar</h3><div id="pxW"></div><p class="mute small" style="margin:6px 0 0">Peso padronizado: positivo favorece a aprovação; negativo desfavorece.</p></div>
+      </div>
+      <div class="say" id="pxSay"></div>
+    </div>
+  </div>
+  <div class="notes">Sequência sugerida: (1) com atributo sensível, o modelo copia a discriminação; (2) desmarque — o peso migra para o CEP; (3) reduza a associação CEP-grupo para 0 e veja a disparidade cair; (4) zere a discriminação histórica.</div>
+</section>
+
+<!-- 11 SEÇÃO MODELOS -->
+<section class="slide sect">
+  <p class="kick">Parte 2</p>
+  <h2>Como um modelo de decisão aprende, e por que alguns não se deixam ler</h2>
+  <p>O modelo não recebe regras escritas por alguém. Ele <b>ajusta números</b> até reproduzir, da melhor forma possível, as respostas contidas em exemplos passados.</p>
+</section>
+
+<!-- 12 TREINO -->
+<section class="slide">
+  <header><div><p class="kick">Parte 2 · Modelos</p><h2>Do dado histórico à decisão sobre um caso novo</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body lg" style="gap:30px">
+    <div>
+      <p class="lbl">O processo</p>
+      <div class="timeline">
+        <div class="tl"><i></i><b>Dados históricos</b><span>Casos passados com suas características e o desfecho conhecido</span></div>
+        <div class="tl"><i></i><b>Treinamento</b><span>O algoritmo ajusta parâmetros para errar o mínimo nesses exemplos</span></div>
+        <div class="tl"><i></i><b>Validação</b><span>Mede-se o erro em casos novos, idealmente <i class="em">por grupo</i></span></div>
+        <div class="tl"><i></i><b>Modelo</b><span>Uma função que recebe uma pessoa e devolve uma nota</span></div>
+        <div class="tl"><i></i><b>Decisão</b><span>Um limiar converte a nota em aprovar ou negar</span></div>
+      </div>
+    </div>
+    <div>
+      <p class="lbl">O que isso significa para o Direito</p>
+      <div class="impl">
+        <div><b>O modelo aprende correlações</b><span>Não aprende causas nem intenções. Se, no passado, um bairro esteve associado à inadimplência, o modelo usará o bairro.</span></div>
+        <div><b>O desfecho define o que é “acertar”</b><span>Treinar com “foi preso de novo” não é o mesmo que treinar com “cometeu crime”: o rótulo já carrega o policiamento desigual.</span></div>
+        <div><b>As escolhas são examináveis</b><span>Um modelo é tão bom, e tão justo, quanto o passado que o alimentou e as escolhas de quem o construiu.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 CAIXA BRANCA x PRETA -->
+<section class="slide">
+  <header><div><p class="kick">Parte 2 · Modelos</p><h2>Caixa branca e caixa preta</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body">
+    <table class="stack">
+      <thead><tr><th>Modelo</th><th>Tipo</th><th>Como decide</th><th>Como se interpreta</th><th>Usos típicos</th></tr></thead>
+      <tbody>
+        <tr><td><b>Regressão logística / scorecard</b></td><td>Caixa branca</td><td>Soma ponderada das características</td><td>Cada peso é lido diretamente: “cada atraso reduz a chance de aprovação em X%”</td><td>Crédito tradicional, triagens</td></tr>
+        <tr><td><b>Árvore de decisão</b></td><td>Caixa branca (se rasa)</td><td>Sequência de perguntas SE/ENTÃO</td><td>As regras podem ser lidas como um fluxograma</td><td>Protocolos, triagem</td></tr>
+        <tr><td><b>Florestas aleatórias / gradient boosting</b></td><td>Caixa preta</td><td>Centenas ou milhares de árvores combinadas</td><td>Só por ferramentas de XAI, que produzem aproximações</td><td>Crédito moderno, fraude, seguros</td></tr>
+        <tr><td><b>Redes neurais / grandes modelos de linguagem</b></td><td>Caixa preta</td><td>Milhares a bilhões de parâmetros em camadas</td><td>XAI aproximada; nenhum parâmetro isolado tem significado</td><td>Imagem, voz, texto, reconhecimento facial</td></tr>
+      </tbody>
+    </table>
+    <div class="c2" style="display:grid;gap:16px">
+      <div class="say" style="margin:0"><b>Caixa branca não é sinônimo de justo</b>, e caixa preta não é sinônimo de ilegal. Uma regressão perfeitamente legível pode ter um peso enorme no CEP.</div>
+      <div class="card"><p style="margin:0">Cynthia Rudin (<i>Nature Machine Intelligence</i>, 2019) defende que, em decisões de alto impacto, se usem <b>modelos interpretáveis por construção</b> em vez de explicar caixas pretas depois.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 PAINEL 3 -->
+<section class="slide" data-init="models">
+  <header><div><p class="kick">Painel 3 · Treinamento e interpretação</p><h2>Três modelos, os mesmos dados: o que dá para ler em cada um?</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body pan">
+    <div class="ctl">
+      <p class="small"><b>Cenário sintético:</b> 400 clientes. Eixo horizontal: renda; eixo vertical: comprometimento da renda com dívidas. Na realidade simulada, a fronteira entre bons e maus pagadores é <b>curva</b>.</p>
+      <div class="seg" role="group" aria-label="Modelo">
+        <button id="m-lr" aria-pressed="true">Logística</button><button id="m-tree" aria-pressed="false">Árvore</button><button id="m-nn" aria-pressed="false">Rede neural</button>
+      </div>
+      <div id="depthBox" style="display:none"><label for="mdDepth">Profundidade da árvore <span id="mdDepthV"></span></label><input type="range" id="mdDepth" min="1" max="5" step="1" value="2"></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="pri" id="mdTrain">Treinar</button><button id="mdReset">Reiniciar</button></div>
+      <p class="small" id="mdStatus" style="margin-top:10px"></p>
+      <div id="mdBoard" class="small"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px">
+      <div><div class="fig"><canvas id="mdCv" width="560" height="470"></canvas></div>
+        <div class="legend"><span><i class="dot" style="background:var(--ok)"></i>Pagou</span><span><i class="dot" style="background:var(--mag)"></i>Não pagou</span><span>Fundo = decisão do modelo</span></div></div>
+      <div class="card" id="mdInfo"></div>
+    </div>
+  </div>
+  <div class="notes">Treine a logística: acurácia razoável, pesos legíveis, mas fronteira reta. Árvore com profundidade 2–3: regras legíveis. Rede neural: melhor acurácia, nenhum peso interpretável. É o dilema desempenho × interpretabilidade.</div>
+</section>
+
+<!-- 15 SEÇÃO JUSTIÇA -->
+<section class="slide sect">
+  <p class="kick">Parte 3</p>
+  <h2>O dilema da justiça: não dá para ser justo em todos os sentidos ao mesmo tempo</h2>
+  <p>Kleinberg, Mullainathan e Raghavan (2016) e Chouldechova (2017) demonstraram que, quando os grupos têm taxas-base diferentes e o preditor não é perfeito, é impossível ter, ao mesmo tempo, calibração e taxas de erro iguais entre os grupos.</p>
+</section>
+
+<!-- 16 PAINEL 4 -->
+<section class="slide" data-init="fair">
+  <header><div><p class="kick">Painel 4 · Reconstruindo o dilema do COMPAS</p><h2>Notas igualmente calibradas, erros desiguais</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body pan">
+    <div class="ctl">
+      <p class="small"><b>Cenário sintético:</b> 5 mil pessoas por grupo. A nota de risco (1 a 10) é <b>perfeitamente calibrada</b> por construção. Os grupos diferem apenas na taxa-base de reincidência registrada.</p>
+      <label for="fA">Taxa-base do <b class="ga">grupo A</b> <span id="fAv"></span></label>
+      <input type="range" id="fA" min="0.15" max="0.65" step="0.01" value="0.38">
+      <label for="fB">Taxa-base do <b class="gb">grupo B</b> <span id="fBv"></span></label>
+      <input type="range" id="fB" min="0.15" max="0.65" step="0.01" value="0.52">
+      <label for="fT">Nota a partir da qual é “alto risco” <span id="fTv"></span></label>
+      <input type="range" id="fT" min="2" max="9" step="1" value="5">
+      <label class="chk"><input type="checkbox" id="fEq"> Usar limiar próprio para B, de modo a igualar os falsos positivos</label>
+    </div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px">
+      <div><div class="fig"><canvas id="fCv" width="480" height="380"></canvas></div>
+        <div class="legend"><span><i class="dot" style="background:var(--ga)"></i>Grupo A</span><span><i class="dot sq" style="background:var(--gb)"></i>Grupo B</span><span>Curvas sobrepostas = calibração igual</span></div></div>
+      <div><div id="fOut"></div><div class="say" id="fSay"></div></div>
+    </div>
+  </div>
+  <div class="notes">Com limiar único: calibração igual (curvas sobrepostas), mas o grupo B tem mais falsos positivos — o achado da ProPublica. Ative o limiar próprio: os falsos positivos se igualam, mas o valor preditivo se separa — e agora tratamos grupos com regras diferentes. Iguale as taxas-base: o dilema desaparece.</div>
+</section>
+
+<!-- 17 MÉTRICAS -->
+<section class="slide">
+  <header><div><p class="kick">Parte 3 · Justiça</p><h2>Cada métrica de justiça responde a uma pergunta jurídica diferente</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body lg">
+    <table class="stack">
+      <thead><tr><th>Critério</th><th>Pergunta técnica</th><th>Tradução jurídica</th></tr></thead>
+      <tbody>
+        <tr><td><b>Paridade demográfica</b></td><td>Os grupos recebem a decisão favorável na mesma proporção?</td><td>Resultado igual; próximo da ideia de impacto desproporcional</td></tr>
+        <tr><td><b>Igualdade de falsos positivos</b></td><td>Inocentes ou bons pagadores são marcados como “de risco” na mesma proporção?</td><td>Ninguém deve suportar mais o ônus do erro por pertencer a um grupo (argumento da ProPublica)</td></tr>
+        <tr><td><b>Igualdade de falsos negativos</b></td><td>Os casos de risco real escapam na mesma proporção?</td><td>Proteção igual da coletividade e das vítimas</td></tr>
+        <tr><td><b>Calibração / valor preditivo</b></td><td>Uma mesma nota significa o mesmo risco para todos?</td><td>A prova técnica tem o mesmo valor para qualquer réu (argumento da Northpointe)</td></tr>
+      </tbody>
+    </table>
+    <div class="say" style="font-size:18px"><b>Quando as taxas-base diferem, escolher a métrica é escolher quem suporta o erro.</b> Trata-se de uma escolha normativa, portanto jurídica, e não de um detalhe técnico a ser delegado ao fornecedor.</div>
+  </div>
+</section>
+
+<!-- 18 SEÇÃO XAI -->
+<section class="slide sect">
+  <p class="kick">Parte 4</p>
+  <h2>Explicabilidade (XAI): abrir a caixa preta, e o que ainda fica escondido</h2>
+  <p>XAI (<i>Explainable AI</i>) é o conjunto de técnicas que procura dizer, em termos compreensíveis, por que um modelo chegou a determinado resultado.</p>
+</section>
+
+<!-- 19 MÉTODOS XAI -->
+<section class="slide">
+  <header><div><p class="kick">Parte 4 · XAI</p><h2>Explicar o quê, e para quem?</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body">
+    <div class="c2" style="display:grid;gap:16px">
+      <div class="card"><span class="tag">Explicação global</span><p style="margin:0">Como o modelo se comporta <b>em geral</b>: quais variáveis mais pesam no conjunto das decisões. Útil para auditoria e para identificar proxies.</p></div>
+      <div class="card"><span class="tag m">Explicação local</span><p style="margin:0">Por que <b>esta pessoa</b> recebeu <b>esta decisão</b>. É a que interessa ao titular, ao cliente e ao processo.</p></div>
+    </div>
+    <table class="stack">
+      <thead><tr><th>Técnica</th><th>Ideia</th><th>Utilidade para o advogado</th></tr></thead>
+      <tbody>
+        <tr><td><b>Importância de variáveis</b></td><td>Quanto o desempenho piora se embaralharmos uma variável</td><td>Revela se CEP, idade ou escola têm peso relevante</td></tr>
+        <tr><td><b>SHAP</b></td><td>Divide a diferença entre a nota da pessoa e a nota média entre as variáveis, como numa partilha justa (valores de Shapley, teoria dos jogos)</td><td>Mostra o que “puxou para cima” e “puxou para baixo” na decisão do cliente</td></tr>
+        <tr><td><b>LIME</b></td><td>Aproxima o modelo, em torno da pessoa, por um modelo simples</td><td>Explicação local rápida, porém instável</td></tr>
+        <tr><td><b>Contrafactual</b></td><td>Qual a menor mudança que inverteria a decisão?</td><td>A forma mais próxima do raciocínio jurídico: “se X fosse diferente, o resultado seria outro”</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 20 PAINEL 5 -->
+<section class="slide" data-init="explain">
+  <header><div><p class="kick">Painel 5 · Explicando uma decisão individual</p><h2>Por que este cliente teve o crédito negado?</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body pan">
+    <div class="ctl" id="exCtl"></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px">
+      <div class="card">
+        <div class="gauge"><span class="big" id="exP"></span><span class="verdict" id="exV"></span></div>
+        <p class="mute small" style="margin:2px 0 10px">Probabilidade de aprovação estimada pelo modelo (caixa preta sintética). Aprovação a partir de 50%.</p>
+        <h3>Contribuição de cada variável (SHAP)</h3>
+        <div class="shap" id="exBars"></div>
+        <p class="mute small" id="exBase" style="margin:8px 0 0"></p>
+      </div>
+      <div class="card"><h3>Contrafactuais</h3><p class="small mute">Menor mudança em uma única variável que levaria à aprovação, mantidas as demais.</p><div class="cf" id="exCf"></div></div>
+    </div>
+  </div>
+  <div class="notes">Mostre que a idade aparece como fator. Pergunte: é legítimo negar crédito por idade? Um contrafactual “se você fosse mais velho” é imutável — não serve como orientação ao cliente e pode indicar discriminação.</div>
+</section>
+
+<!-- 21 LIMITES -->
+<section class="slide">
+  <header><div><p class="kick">Parte 4 · XAI</p><h2>Os limites da explicação</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body lg c4">
+    <div class="card"><span class="tag">Instabilidade</span><h3>Efeito Rashomon</h3><p>Muitos modelos diferentes têm praticamente o mesmo desempenho, mas dão razões diferentes para a mesma decisão. Qual explicação é “a verdadeira”?</p><p class="mute small">Painel 6</p></div>
+    <div class="card"><span class="tag m">Manipulação</span><h3>Explicações podem ser enganadas</h3><p>Slack et al. (2020) construíram modelos discriminatórios cujas explicações LIME e SHAP pareciam neutras. A explicação é produzida por quem controla o sistema.</p></div>
+    <div class="card"><span class="tag">Causalidade</span><h3>Plausível não é causal</h3><p>SHAP descreve o comportamento do modelo, não o mundo. Uma variável com peso alto pode ser apenas um proxy de outra.</p></div>
+    <div class="card"><span class="tag">Fator humano</span><h3>Viés de automação</h3><p>Revisores humanos tendem a acatar a recomendação da máquina. Revisão humana sem tempo, informação e autonomia é formal, e não efetiva.</p></div>
+  </div>
+</section>
+
+<!-- 22 PAINEL 6 -->
+<section class="slide" data-init="rash">
+  <header><div><p class="kick">Painel 6 · Efeito Rashomon</p><h2>Mesmo desempenho, razões diferentes</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body pan">
+    <div class="ctl">
+      <p class="small"><b>Cenário sintético:</b> dois modelos de crédito treinados com os mesmos 3 mil clientes. O <b>Modelo A</b> usa renda e histórico de pagamentos. O <b>Modelo B</b> usa o índice socioeconômico do CEP e o histórico, sem ver a renda.</p>
+      <p class="small">Como CEP e renda são fortemente associados, os dois acertam quase igualmente.</p>
+      <button class="pri" id="rsNext" style="margin-top:6px">Sortear outro cliente</button>
+      <div class="card" id="rsPerson" style="margin-top:14px;background:var(--paper)"></div>
+    </div>
+    <div>
+      <div class="vs" id="rsOut"></div>
+      <div class="say" id="rsSay"></div>
+    </div>
+  </div>
+  <div class="notes">Ponto central: se a empresa apresentar a explicação do Modelo A, mas operar o Modelo B, o CEP desaparece do discurso. Por isso o advogado deve pedir o modelo efetivamente usado, na versão da data da decisão.</div>
+</section>
+
+<!-- 23 NORMAS -->
+<section class="slide">
+  <header><div><p class="kick">Fechamento · Marco normativo</p><h2>No Brasil: o que já existe e o que está em discussão</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body c2 tight">
+    <div class="card"><span class="tag">Brasil · Em vigor</span><h3>LGPD, art. 20</h3>
+      <p>Direito de solicitar a <b>revisão de decisões tomadas unicamente com base em tratamento automatizado</b> que afetem os interesses do titular, incluindo perfil de crédito e de consumo.</p>
+      <p style="margin:0">§ 1º: o controlador deve fornecer <b>informações claras e adequadas sobre os critérios e procedimentos</b>, observados os segredos comercial e industrial. § 2º: a ANPD pode realizar <b>auditoria</b> para verificar aspectos discriminatórios.</p></div>
+    <div class="card"><span class="tag">Brasil · Judiciário</span><h3>Resolução CNJ nº 615/2025</h3><p style="margin:0">Estabelece diretrizes para o desenvolvimento e o uso de IA no Poder Judiciário, com ênfase em transparência, supervisão humana e prevenção de discriminação.</p></div>
+    <div class="card"><span class="tag">Referência internacional · União Europeia</span><h3>AI Act (Regulamento UE 2024/1689)</h3><p style="margin:0">Abordagem por níveis de risco. Crédito, emprego e administração da justiça são áreas de <b>alto risco</b>. O art. 86 prevê o direito a explicação de decisões individuais tomadas com base nesses sistemas.</p></div>
+    <div class="card"><span class="tag m">Brasil · Em tramitação</span><h3>PL 2.338/2023 (Marco Legal da IA)</h3><p style="margin:0">Aprovado pelo Senado em dezembro de 2024; em análise por comissão especial da Câmara desde 2025. Em outubro de 2026, o parecer do relator ainda não havia sido apresentado. <b>Verificar a tramitação antes da aula.</b></p></div>
+  </div>
+</section>
+
+<!-- 23b COLOMBIA -->
+<section class="slide" data-init="col">
+  <header><div><p class="kick">Fechamento · Debate</p><h2>E na Colômbia? Como o direito colombiano responde a essas questões?</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body" style="gap:18px">
+    <ul class="qlist">
+      <li>Existe um direito equivalente à revisão de decisões automatizadas do art. 20 da LGPD?</li>
+      <li>Quem fiscaliza vieses discriminatórios em sistemas de IA, e com que instrumentos?</li>
+      <li>Como o Judiciário colombiano tem tratado o uso de IA em decisões judiciais?</li>
+      <li>Há uma lei geral de IA em vigor ou em discussão? Ela adota o modelo de riscos do AI Act?</li>
+    </ul>
+    <div><button class="pri" id="hintBtn">Mostrar referências para o debate</button></div>
+    <div class="hints" id="hints">
+      <div class="card"><span class="tag">Proteção de dados</span><h3>Ley 1581 de 2012</h3><p style="margin:0">Regime geral de proteção de dados pessoais. A autoridade é a Superintendencia de Industria y Comercio (SIC).</p></div>
+      <div class="card"><span class="tag">Política pública</span><h3>CONPES 4144 de 2025</h3><p style="margin:0">Política Nacional de IA, aprovada em 14 de fevereiro de 2025, com mais de 100 ações previstas até 2030.</p></div>
+      <div class="card"><span class="tag">Jurisprudência</span><h3>Sentencia T-323 de 2024</h3><p style="margin:0">A Corte Constitucional analisou o uso do ChatGPT por um juiz em uma tutela e fixou critérios de transparência e responsabilidade para o uso de IA no Judiciário.</p></div>
+      <div class="card"><span class="tag m">Em tramitação</span><h3>Proyecto de Ley 025 de 2026 (Cámara)</h3><p style="margin:0">Proposta de regulação geral da IA, com classificação por níveis de risco. Teve parecer favorável para o primeiro debate em 2026. <b>Verificar a tramitação.</b></p></div>
+    </div>
+  </div>
+  <div class="notes">Deixe a turma responder antes de mostrar as referências. Pontos para provocar: a Ley 1581 não traz um artigo equivalente ao art. 20 da LGPD sobre decisões automatizadas; a T-323 trata de IA generativa usada pelo juiz, não de modelos de risco como o COMPAS.</div>
+</section>
+
+<!-- 24 CHECKLIST -->
+<section class="slide">
+  <header><div><p class="kick">Fechamento</p><h2>Checklist do advogado diante de uma decisão automatizada</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body lg c2" style="gap:18px">
+    <div class="card"><h3>Sobre o sistema</h3><ul class="l">
+      <li>Qual a <b>finalidade</b> do sistema e qual o seu peso na decisão: determinante ou auxiliar?</li>
+      <li>Quais <b>variáveis</b> são usadas? Há possíveis proxies (CEP, escola, idade, nome)?</li>
+      <li>Qual o <b>rótulo</b> de treino? O que o modelo aprendeu a prever, exatamente?</li>
+      <li>Origem, período e <b>representatividade</b> dos dados de treino, por grupo.</li>
+      <li><b>Versão do modelo</b> vigente na data da decisão e respectivos logs.</li></ul></div>
+    <div class="card"><h3>Sobre a decisão e o controle</h3><ul class="l">
+      <li>Métricas de desempenho <b>por grupo</b> (falsos positivos, falsos negativos, valor preditivo), e não só a acurácia global.</li>
+      <li>Qual <b>critério de justiça</b> foi adotado, e com que justificativa?</li>
+      <li><b>Explicação individual</b> da decisão, de preferência contrafactual.</li>
+      <li><b>Avaliação de impacto</b> algorítmico e auditorias realizadas.</li>
+      <li><b>Revisão humana efetiva</b>: quem revisa, com que informação, autonomia e taxa de reversão.</li></ul></div>
+  </div>
+</section>
+
+<!-- 25a REFERENCIAS -->
+<section class="slide">
+  <header><div><p class="kick">Fechamento</p><h2>Referências</h2></div><div class="hlogo"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div></header>
+  <div class="body c2" style="gap:6px 40px;font-size:18px">
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">Angwin et al., <i>Machine Bias</i>, ProPublica (2016)</p>
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">State v. Loomis, 881 N.W.2d 749 (Wis. 2016)</p>
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">Dressel &amp; Farid, <i>Science Advances</i> (2018)</p>
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">Buolamwini &amp; Gebru, FAT* (2018)</p>
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">Obermeyer et al., <i>Science</i> (2019)</p>
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">Kleinberg, Mullainathan &amp; Raghavan (2016)</p>
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">Chouldechova, <i>Big Data</i> (2017)</p>
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">Rudin, <i>Nature Machine Intelligence</i> (2019)</p>
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">Slack et al., AIES (2020)</p>
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">Rede de Observatórios da Segurança (2019)</p>
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">Lei 13.709/2018</p>
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">Regulamento (UE) 2024/1689</p>
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">Resolução CNJ 615/2025</p>
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">PL 2.338/2023</p>
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">Corte Constitucional de Colombia, Sentencia T-323 de 2024</p>
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">CONPES 4144 de 2025 (Colombia)</p>
+    <p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">Ley 1581 de 2012 (Colombia)</p>
+  </div>
+</section>
+
+<!-- 25 ENCERRAMENTO -->
+<section class="slide cover">
+  <div class="endgrid">
+    <div>
+      <div class="clogo" style="width:72px;height:72px;margin-bottom:26px"><svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IAM"><rect width="800" height="800" fill="#E80029"/><g fill="#F4F4F4"><rect x="132.69" y="320.61" width="53.33" height="159.98"/><path d="M317.32 320.61 361.98 412.2 346.4 480.59 341.99 480.59 290.66 375.31 239.34 480.59 186.01 480.59 263.99 320.61 317.32 320.61Z"/><path d="M667.31 455.88 663.75 470.41C653.07 474.61 644.55 477.81 638.19 480.02 631.83 482.23 624.44 483.33 616.03 483.33 603.19 483.33 593.22 480.13 586.1 473.72 578.98 467.32 575.42 459.37 575.42 449.9 575.42 447.32 575.55 444.01 575.82 439.97 576.09 435.93 576.98 430.9 578.5 424.87L590.21 381.91C591.4 377.28 592.29 373.11 592.89 369.39 593.48 365.68 593.78 362.63 593.78 360.27 593.78 355.1 592.49 351.06 589.91 348.16 587.33 345.25 583.14 343.8 577.34 343.8 573.260 343.8 568.07 345.63 561.79 349.29 555.5 352.95 549.14 357.85 542.69 363.99L515.9 480.59 462.53 480.59 485.14 382.08C486.32 376.7 487.21 372.34 487.8 369 488.39 365.66 488.69 362.76 488.69 360.28 488.69 355.11 487.4 351.07 484.82 348.17 482.24 345.26 477.99 343.81 472.08 343.81 468.74 343.81 464.12 345.16 458.21 347.85 452.3 350.54 444.87 355.92 435.95 364L409.16 480.6 355.79 480.6 378.75 381.28C379.4 378.27 380.23 374.28 381.25 369.33 382.27 364.38 382.78 360.39 382.78 357.38 382.78 351.24 381.59 347.02 379.22 344.7 376.85 342.39 372.16 341.23 365.16 341.23 361.71 341.230 358.18 341.77 354.57 342.84 350.96 343.92 347.86 344.94 345.28 345.91L348.83 331.38C357.55 327.83 365.9 324.79 373.87 322.26 381.84 319.73 389.38 318.47 396.49 318.47 409.63 318.47 419.1 321.13 424.92 326.46 430.74 331.79 434.83 338.65 437.2 347.05L438.33 347.05C449.1 337.15 459.49 329.61 469.51 324.44 479.53 319.27 491.05 316.69 504.08 316.69 515.17 316.69 524.27 319.65 531.38 325.57 538.49 331.49 542.42 338.81 543.17 347.53L544.3 347.53C555.81 337.63 566.52 330.01 576.42 324.68 586.32 319.35 597.62 316.69 610.31 316.69 622.25 316.69 631.61 319.98 638.39 326.540 645.17 333.11 648.56 341.07 648.56 350.44 648.56 352.92 648.37 356.39 647.99 360.86 647.61 365.33 646.72 370.09 645.33 375.15L633.15 420.53C632.08 424.3 631.12 428.61 630.26 433.45 629.4 438.29 628.98 441.96 628.98 444.43 628.98 450.68 630.35 454.93 633.09 457.19 635.83 459.45 640.63 460.58 647.5 460.58 650.72 460.58 654.37 460.010 658.45 458.88 662.53 457.75 665.48 456.76 667.3 455.89Z"/></g></svg></div>
+      <p class="q">O algoritmo não elimina a escolha humana: ele a <em>desloca</em> para os dados, as métricas e os limiares. É lá que o Direito precisa chegar.</p>
+      <div class="me"><div class="photo" id="photo">LA</div><div><b>Prof. Dr. Leandro Augusto da Silva</b><span>Coordenador do IAM · Universidade Presbiteriana Mackenzie</span><span style="color:#fff;margin-top:4px">leandroaugusto.silva@mackenzie.br</span></div></div>
+    </div>
+    <div><div class="qr"><svg role="img" aria-label="QR code LinkedIn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 210"><path transform="scale(6)" stroke="#151e28" d="M1 1.5h7m3 0h1m2 0h2m1 0h6m1 0h1m2 0h7m-33 1h1m5 0h1m3 0h2m1 0h3m1 0h1m3 0h2m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m2 0h1m1 0h1m1 0h5m4 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h3m2 0h2m1 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h5m2 0h1m2 0h1m4 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h4m1 0h4m1 0h2m4 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h1m1 0h1m2 0h1m5 0h4m-25 1h1m1 0h5m3 0h8m4 0h1m1 0h1m1 0h5m-29 1h2m4 0h3m1 0h1m3 0h1m1 0h2m3 0h1m2 0h2m1 0h2m1 0h1m-32 1h1m1 0h1m2 0h3m1 0h1m1 0h1m2 0h2m1 0h1m3 0h1m1 0h3m1 0h1m1 0h2m-32 1h2m1 0h2m2 0h2m3 0h1m1 0h1m1 0h1m2 0h5m1 0h2m1 0h3m-31 1h13m5 0h2m3 0h1m1 0h1m1 0h3m1 0h2m-32 1h2m1 0h2m1 0h1m1 0h1m2 0h1m1 0h4m2 0h1m2 0h1m2 0h1m2 0h4m-30 1h1m2 0h1m3 0h1m1 0h3m2 0h1m1 0h1m2 0h1m2 0h7m-29 1h2m5 0h1m5 0h1m2 0h3m3 0h3m1 0h2m-31 1h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1m3 0h1m1 0h1m2 0h1m1 0h2m1 0h2m3 0h1m-33 1h4m3 0h1m1 0h2m2 0h1m3 0h4m2 0h5m1 0h2m1 0h1m-33 1h2m1 0h2m1 0h1m1 0h5m2 0h1m1 0h1m2 0h1m1 0h1m4 0h2m1 0h2m-32 1h1m2 0h1m1 0h1m2 0h2m2 0h2m2 0h3m2 0h3m1 0h1m1 0h4m1 0h1m-29 1h4m2 0h5m1 0h1m2 0h3m3 0h1m2 0h2m1 0h1m-32 1h1m1 0h2m1 0h1m1 0h3m1 0h2m1 0h2m1 0h2m4 0h1m1 0h2m3 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m1 0h2m1 0h2m3 0h1m4 0h1m1 0h1m1 0h3m-32 1h1m3 0h2m4 0h1m1 0h1m1 0h2m5 0h3m1 0h2m2 0h4m-33 1h1m1 0h1m1 0h3m1 0h2m1 0h2m2 0h1m1 0h2m3 0h1m1 0h5m2 0h2m-25 1h3m2 0h1m2 0h1m1 0h4m1 0h2m3 0h1m1 0h1m1 0h1m-33 1h7m3 0h1m1 0h1m2 0h2m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h4m3 0h1m4 0h2m1 0h2m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h7m3 0h1m2 0h1m2 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h4m2 0h2m1 0h1m1 0h1m2 0h2m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m4 0h1m1 0h1m1 0h7m-28 1h1m5 0h1m2 0h5m2 0h1m2 0h4m2 0h1m2 0h3m-31 1h7m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m2 0h4m1 0h1m3 0h1"/></svg>
+</div><p class="qrcap">linkedin.com/in/profleandroaugusto</p></div>
+  </div>
+  <div class="cfoot"><span>fci.iam@mackenzie.br</span><span>mackenzie.br/centro-mackenzie-de-ia</span></div>
+</section>
+
+</div>
+
+<div class="bar">
+  <button id="prev" aria-label="Slide anterior">←</button>
+  <span id="count"></span>
+  <button id="next" aria-label="Próximo slide">→</button>
+  <div class="prog"><i id="prog"></i></div>
+  <button id="langBtn">Español</button>
+  <button id="notesBtn">Notas</button>
+  <button id="fsBtn">Tela cheia</button>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+/* ---------- idioma ---------- */
+const ES={"Centro de Inteligência Artificial Mackenzie": "Centro de Inteligencia Artificial Mackenzie", "Universidade Presbiteriana Mackenzie · Faculdade de Computação e Informática": "Universidade Presbiteriana Mackenzie · Facultad de Computación e Informática", "Viés e explicabilidade em sistemas de inteligência artificial": "Sesgo y explicabilidad en sistemas de inteligencia artificial", "O que o profissional do Direito precisa saber para compreender, questionar e contestar uma decisão automatizada": "Lo que el profesional del Derecho necesita saber para comprender, cuestionar e impugnar una decisión automatizada", "Prof. Dr. Leandro Augusto da Silva · Coordenador do IAM": "Prof. Dr. Leandro Augusto da Silva · Coordinador del IAM", "Use as setas do teclado para navegar. Tecla N mostra/oculta estas notas; tecla F alterna tela cheia.": "Use las flechas del teclado para navegar. La tecla N muestra u oculta estas notas; la tecla F activa la pantalla completa.", "Pergunta-guia do curso": "Pregunta guía del curso", "Se uma decisão automatizada prejudicou seu cliente, o que você pode exigir, contestar e provar?": "Si una decisión automatizada perjudicó a su cliente, ¿qué puede exigir, impugnar y probar?", "Parte": "Parte", "Conteúdo": "Contenido", "Pergunta jurídica": "Pregunta jurídica", "Abertura": "Apertura", "O caso COMPAS: um algoritmo de risco nos tribunais norte-americanos": "El caso COMPAS: un algoritmo de riesgo en los tribunales estadounidenses", "Quem responde pelo erro?": "¿Quién responde por el error?", "Viés": "Sesgo", "De onde vem o viés; casos documentados; Painéis 1 e 2 (dados sintéticos)": "De dónde viene el sesgo; casos documentados; Paneles 1 y 2 (datos sintéticos)", "Há discriminação indireta mesmo sem a variável sensível?": "¿Hay discriminación indirecta aun sin la variable sensible?", "Modelos": "Modelos", "Como um modelo aprende; caixa branca × caixa preta; Painel 3": "Cómo aprende un modelo; caja blanca × caja negra; Panel 3", "É possível saber por que o sistema decidiu?": "¿Es posible saber por qué decidió el sistema?", "Justiça": "Equidad", "O dilema das métricas de justiça; Painel 4": "El dilema de las métricas de equidad; Panel 4", "Qual critério de justiça a norma exige?": "¿Qué criterio de equidad exige la norma?", "Explicabilidade": "Explicabilidad", "XAI: SHAP, contrafactuais e seus limites; Painéis 5 e 6": "XAI: SHAP, contrafactuales y sus límites; Paneles 5 y 6", "Uma explicação fornecida pela empresa basta como prova?": "¿Basta como prueba una explicación entregada por la empresa?", "Fechamento": "Cierre", "Marco normativo e checklist do advogado": "Marco normativo y lista de verificación del abogado", "O que requerer na prática?": "¿Qué solicitar en la práctica?", "Todos os painéis interativos usam dados sintéticos gerados no próprio navegador, criados para fins didáticos. Não representam pessoas reais.": "Todos los paneles interactivos usan datos sintéticos generados en el propio navegador, con fines didácticos. No representan a personas reales.", "Abertura · O caso COMPAS (1/3)": "Apertura · El caso COMPAS (1/3)", "Um algoritmo que ajuda a decidir quem fica preso": "Un algoritmo que ayuda a decidir quién queda detenido", ") é um software comercial da empresa Northpointe, hoje Equivant, adotado por tribunais e sistemas correcionais de vários estados dos EUA.": ") es un software comercial de la empresa Northpointe, hoy Equivant, adoptado por tribunales y sistemas penitenciarios de varios estados de EE. UU.", "Combina um": "Combina un", "questionário de 137 itens": "cuestionario de 137 preguntas", "(antecedentes, uso de drogas, emprego, círculo social, atitudes) com o histórico criminal.": "(antecedentes, consumo de drogas, empleo, círculo social, actitudes) con el historial penal.", "Produz uma": "Produce una", "nota de risco de reincidência de 1 a 10": "puntuación de riesgo de reincidencia de 1 a 10", ": baixo (1–4), médio (5–7) e alto (8–10).": ": bajo (1–4), medio (5–7) y alto (8–10).", "É usado em decisões de": "Se usa en decisiones de", "fiança e prisão provisória": "fianza y detención preventiva", ", liberdade condicional e, em alguns estados, na": ", libertad condicional y, en algunos estados, en la", "fixação da pena": "dosificación de la pena", "Raça não é variável de entrada.": "La raza no es una variable de entrada.", "O método é": "El método es", "segredo comercial": "secreto comercial", "Analogia para o direito brasileiro": "Una analogía procesal", "Imagine um laudo técnico anexado aos autos, que pesa na decisão sobre prisão preventiva, mas cujo método de cálculo a defesa": "Imagine un dictamen pericial incorporado al expediente, que pesa en la decisión sobre la medida de aseguramiento, pero cuyo método de cálculo la defensa", "não pode examinar": "no puede examinar", ", porque pertence a uma empresa privada.": ", porque pertenece a una empresa privada.", "As perguntas que surgem são as mesmas daqui: contraditório, fundamentação, ônus da prova e igualdade.": "Las preguntas que surgen son las mismas aquí: contradicción, motivación, carga de la prueba e igualdad.", "Pergunte à turma: alguém já tinha ouvido falar do COMPAS? Peça um palpite: o sistema usa raça? (Não usa — e mesmo assim foi acusado de viés racial.)": "Pregunte al grupo: ¿alguien había oído hablar de COMPAS? Pida una apuesta: ¿el sistema usa la raza? (No la usa, y aun así fue acusado de sesgo racial.)", "Abertura · O caso COMPAS (2/3)": "Apertura · El caso COMPAS (2/3)", "A ProPublica comparou as notas com o que aconteceu de fato": "ProPublica comparó las puntuaciones con lo que realmente ocurrió", "Em 2016, a reportagem": "En 2016, el reportaje", "analisou as notas de": "analizó las puntuaciones de", "mais de 7 mil pessoas presas no condado de Broward, Flórida": "más de 7.000 personas arrestadas en el condado de Broward, Florida", ", em 2013 e 2014, e verificou quem voltou a ser acusado de crime nos dois anos seguintes.": ", en 2013 y 2014, y verificó quién volvió a ser acusado de un delito en los dos años siguientes.", "Pessoas que": "Personas que", "não": "no", "reincidiram, mas foram classificadas como risco médio/alto": "reincidieron, pero fueron clasificadas como riesgo medio/alto", "Réus negros": "Acusados negros", "Réus brancos": "Acusados blancos", "Pessoas que reincidiram, mas foram classificadas como baixo risco": "Personas que reincidieron, pero fueron clasificadas como riesgo bajo", "Acusação da ProPublica": "La acusación de ProPublica", "Os": "Los", "erros": "errores", "não se distribuem igualmente: réus negros foram quase duas vezes mais rotulados, injustamente, como perigosos. Réus brancos tiveram mais erros favoráveis.": "no se distribuyen por igual: los acusados negros fueron etiquetados injustamente como peligrosos casi el doble de veces. Los acusados blancos tuvieron más errores a su favor.", "Resposta da Northpointe": "La respuesta de Northpointe", "As notas são": "Las puntuaciones están", "igualmente calibradas": "igualmente calibradas", ": para uma mesma nota, a taxa de reincidência é semelhante entre negros e brancos. Logo, a nota “significa a mesma coisa” para todos.": ": para una misma puntuación, la tasa de reincidencia es similar entre negros y blancos. Por lo tanto, la puntuación “significa lo mismo” para todos.", "Os dois lados tinham razão nos números.": "Ambas partes tenían razón en las cifras.", "Isso não é contradição: é um limite matemático, que veremos no Painel 4.": "No es una contradicción: es un límite matemático, que veremos en el Panel 4.", "Destaque: ninguém fraudou os dados. A controvérsia é sobre QUAL definição de justiça deve prevalecer — uma questão normativa.": "Subraye: nadie falseó los datos. La controversia es sobre CUÁL definición de equidad debe prevalecer, una cuestión normativa.", "Abertura · O caso COMPAS (3/3)": "Apertura · El caso COMPAS (3/3)", "Nos tribunais: devido processo diante de um método secreto": "En los tribunales: debido proceso frente a un método secreto", "State v. Loomis · Suprema Corte de Wisconsin, 2016": "State v. Loomis · Corte Suprema de Wisconsin, 2016", "A nota COMPAS de Eric Loomis, que o apontava como de alto risco, foi considerada na fixação de sua pena.": "La puntuación COMPAS de Eric Loomis, que lo señalaba como de alto riesgo, fue considerada al fijar su pena.", "A defesa alegou violação do devido processo: impossibilidade de examinar o método (segredo comercial) e uso do gênero como fator.": "La defensa alegó violación del debido proceso: imposibilidad de examinar el método (secreto comercial) y uso del género como factor.", "O tribunal": "El tribunal", "manteve a sentença": "confirmó la sentencia", ", mas impôs condições: a nota não pode ser fator determinante, e o relatório deve advertir o juiz sobre as limitações da ferramenta (método proprietário, validação em outras populações, estudos que apontam possível viés racial).": ", pero impuso condiciones: la puntuación no puede ser el factor determinante, y el informe debe advertir al juez sobre las limitaciones de la herramienta (método propietario, validación en otras poblaciones, estudios que señalan un posible sesgo racial).", "A Suprema Corte dos EUA recusou-se a revisar o caso em 2017.": "La Corte Suprema de EE. UU. se negó a revisar el caso en 2017.", "Pessoas leigas, recrutadas pela internet e com apenas 7 informações sobre cada réu, previram a reincidência com acurácia semelhante à do COMPAS.": "Personas legas, reclutadas por internet y con solo 7 datos sobre cada acusado, predijeron la reincidencia con una exactitud similar a la de COMPAS.", "acurácia do COMPAS": "exactitud de COMPAS", "acurácia dos leigos": "exactitud de los legos", "Um modelo simples com": "Un modelo simple con", "duas variáveis": "dos variables", "(idade e número de antecedentes) obteve desempenho equivalente.": "(edad y número de antecedentes) obtuvo un desempeño equivalente.", "Lição:": "Lección:", "complexidade e sigilo não garantiram mais precisão. Opacidade não deve ser aceita como preço inevitável da eficácia.": "la complejidad y el secreto no garantizaron más precisión. La opacidad no debe aceptarse como precio inevitable de la eficacia.", "Parte 1": "Parte 1", "O que é viés em um modelo de IA, e de onde ele vem": "Qué es el sesgo en un modelo de IA, y de dónde viene", "Viés é um": "El sesgo es un", "erro sistemático": "error sistemático", ", e não aleatório, que recai de forma desigual sobre pessoas ou grupos. Na maioria dos casos ele não é programado: o modelo o": ", y no aleatorio, que recae de forma desigual sobre personas o grupos. En la mayoría de los casos no se programa: el modelo lo", "aprende": "aprende", "com os dados.": "de los datos.", "Parte 1 · Viés": "Parte 1 · Sesgo", "Quatro portas de entrada do viés": "Cuatro puertas de entrada del sesgo", "Representação": "Representación", "Dados desbalanceados": "Datos desbalanceados", "Um grupo aparece pouco nos dados de treino. O modelo aprende bem a maioria e erra mais com a minoria, mesmo com “boa acurácia geral”.": "Un grupo aparece poco en los datos de entrenamiento. El modelo aprende bien a la mayoría y se equivoca más con la minoría, aun con una “buena exactitud general”.", "Painel 1": "Panel 1", "Proxy": "Proxy", "Variável substituta": "Variable sustituta", "Retirar raça ou gênero não basta: CEP, escola, nome ou padrão de consumo podem carregar a mesma informação de forma indireta.": "Retirar la raza o el género no basta: barrio, estrato, colegio, apellido o patrón de consumo pueden llevar la misma información de forma indirecta.", "Painel 2": "Panel 2", "Rótulo histórico": "Etiqueta histórica", "Aprender o passado": "Aprender el pasado", "Se o modelo é treinado com decisões humanas anteriores, como contratações ou abordagens policiais, ele aprende e automatiza a discriminação contida nelas.": "Si el modelo se entrena con decisiones humanas anteriores, como contrataciones o requisas policiales, aprende y automatiza la discriminación que contienen.", "Medição e uso": "Medición y uso", "Alvo errado ou contexto errado": "Objetivo equivocado o contexto equivocado", "Medir “necessidade de saúde” por “gasto com saúde”, ou aplicar o modelo a uma população diferente daquela em que foi validado.": "Medir la “necesidad de salud” por el “gasto en salud”, o aplicar el modelo a una población distinta de aquella en la que fue validado.", "Casos a seguir": "Casos a continuación", "Casos documentados": "Casos documentados", "Recrutamento na Amazon (Reuters, 2018)": "Reclutamiento en Amazon (Reuters, 2018)", "Um sistema de triagem treinado com dez anos de currículos, majoritariamente masculinos, passou a penalizar candidaturas com termos como “women’s” (por exemplo, “capitã do clube de xadrez feminino”). A empresa abandonou o projeto.": "Un sistema de selección entrenado con diez años de hojas de vida, mayoritariamente masculinas, empezó a penalizar candidaturas con términos como “women’s” (por ejemplo, “capitana del club femenino de ajedrez”). La empresa abandonó el proyecto.", "Classificadores comerciais de gênero por imagem erravam até": "Clasificadores comerciales de género por imagen se equivocaban hasta en el", "das vezes para mulheres de pele escura e no máximo": "de los casos con mujeres de piel oscura y como máximo en el", "para homens de pele clara. Os bancos de imagens de treino eram desbalanceados.": "con hombres de piel clara. Los bancos de imágenes de entrenamiento estaban desbalanceados.", "Medição": "Medición", "Algoritmo de saúde nos EUA (Obermeyer et al., Science, 2019)": "Algoritmo de salud en EE. UU. (Obermeyer et al., Science, 2019)", "O algoritmo usava o": "El algoritmo usaba el", "gasto com saúde": "gasto en salud", "como proxy da necessidade de cuidado. Como historicamente se gastou menos com pacientes negros, eles precisavam estar mais doentes para receber a mesma pontuação.": "como proxy de la necesidad de atención. Como históricamente se gastó menos en pacientes negros, debían estar más enfermos para recibir la misma puntuación.", "Brasil": "Brasil", "Reconhecimento facial na segurança pública": "Reconocimiento facial en la seguridad pública", "Levantamento da Rede de Observatórios da Segurança (2019) apontou que": "Un estudio de la Rede de Observatórios da Segurança (2019) señaló que el", "das pessoas presas a partir de reconhecimento facial eram negras. Há registros de prisões equivocadas por falso reconhecimento.": "de las personas detenidas a partir de reconocimiento facial eran negras. Hay registros de detenciones equivocadas por falso reconocimiento.", "Painel 1 · Dados desbalanceados": "Panel 1 · Datos desbalanceados", "Um grupo quase ausente dos dados de treino": "Un grupo casi ausente de los datos de entrenamiento", "Cenário sintético:": "Escenario sintético:", "modelo de concessão de crédito. Para o": "modelo de otorgamiento de crédito. Para el", "grupo A": "grupo A", "(trabalhadores formais), a renda comprovada indica bem quem paga. Para o": "(trabajadores formales), el ingreso demostrable indica bien quién paga. Para el", "grupo B": "grupo B", "(trabalhadores informais), o melhor indicador é o histórico de contas pagas.": "(trabajadores informales), el mejor indicador es el historial de facturas pagadas.", "Participação do grupo B no treino": "Participación del grupo B en el entrenamiento", "Reponderar o grupo B no treino": "Reponderar el grupo B en el entrenamiento", "Grupo A": "Grupo A", "Grupo B": "Grupo B", "Preenchido = pagou · vazado = não pagou": "Relleno = pagó · vacío = no pagó", "Área verde = crédito aprovado pelo modelo": "Área verde = crédito aprobado por el modelo", "Comece em 5%: a acurácia global parece ótima. Mostre a coluna “bons pagadores negados” do grupo B. Depois suba para 50% e ative a reponderação (cada pessoa do grupo B passa a pesar mais, como se os grupos tivessem o mesmo tamanho).": "Empiece en 5 %: la exactitud global parece excelente. Muestre la fila “buenos pagadores rechazados” del grupo B. Luego suba a 50 % y active la reponderación (cada persona del grupo B pesa más, como si los grupos tuvieran el mismo tamaño).", "Painel 2 · Proxy e rótulo histórico": "Panel 2 · Proxy y etiqueta histórica", "Retirar a variável sensível não remove o viés": "Retirar la variable sensible no elimina el sesgo", "triagem de currículos treinada com contratações passadas. Os dois grupos têm": "selección de hojas de vida entrenada con contrataciones pasadas. Los dos grupos tienen", "exatamente a mesma distribuição de qualificação": "exactamente la misma distribución de calificación", ". O que muda é como foram tratados no passado e onde moram.": ". Lo que cambia es cómo fueron tratados en el pasado y dónde viven.", "Discriminação nas decisões históricas": "Discriminación en las decisiones históricas", "Associação entre bairro (CEP) e grupo": "Asociación entre barrio (estrato) y grupo", "Modelo usa o atributo sensível (grupo)": "El modelo usa el atributo sensible (grupo)", "Desmarque para simular a defesa: “retiramos raça/gênero do modelo”.": "Desmárquelo para simular la defensa: “retiramos raza/género del modelo”.", "Taxa de aprovação por grupo": "Tasa de aprobación por grupo", "O que o modelo aprendeu a valorizar": "Lo que el modelo aprendió a valorar", "Peso padronizado: positivo favorece a aprovação; negativo desfavorece.": "Peso estandarizado: positivo favorece la aprobación; negativo la perjudica.", "Sequência sugerida: (1) com atributo sensível, o modelo copia a discriminação; (2) desmarque — o peso migra para o CEP; (3) reduza a associação CEP-grupo para 0 e veja a disparidade cair; (4) zere a discriminação histórica.": "Secuencia sugerida: (1) con el atributo sensible, el modelo copia la discriminación; (2) desmárquelo: el peso migra al barrio; (3) reduzca la asociación barrio-grupo a 0 y vea caer la disparidad; (4) ponga en cero la discriminación histórica.", "Parte 2": "Parte 2", "Como um modelo de decisão aprende, e por que alguns não se deixam ler": "Cómo aprende un modelo de decisión, y por qué algunos no se dejan leer", "O modelo não recebe regras escritas por alguém. Ele": "El modelo no recibe reglas escritas por alguien.", "ajusta números": "Ajusta números", "até reproduzir, da melhor forma possível, as respostas contidas em exemplos passados.": "hasta reproducir, de la mejor forma posible, las respuestas contenidas en ejemplos pasados.", "Parte 2 · Modelos": "Parte 2 · Modelos", "Do dado histórico à decisão sobre um caso novo": "Del dato histórico a la decisión sobre un caso nuevo", "O processo": "El proceso", "Dados históricos": "Datos históricos", "Casos passados com suas características e o desfecho conhecido": "Casos pasados con sus características y el desenlace conocido", "Treinamento": "Entrenamiento", "O algoritmo ajusta parâmetros para errar o mínimo nesses exemplos": "El algoritmo ajusta parámetros para equivocarse lo mínimo en esos ejemplos", "Validação": "Validación", "Mede-se o erro em casos novos, idealmente": "Se mide el error en casos nuevos, idealmente", "por grupo": "por grupo", "Modelo": "Modelo", "Uma função que recebe uma pessoa e devolve uma nota": "Una función que recibe a una persona y devuelve una puntuación", "Decisão": "Decisión", "Um limiar converte a nota em aprovar ou negar": "Un umbral convierte la puntuación en aprobar o rechazar", "O que isso significa para o Direito": "Lo que esto significa para el Derecho", "O modelo aprende correlações": "El modelo aprende correlaciones", "Não aprende causas nem intenções. Se, no passado, um bairro esteve associado à inadimplência, o modelo usará o bairro.": "No aprende causas ni intenciones. Si en el pasado un barrio estuvo asociado al impago, el modelo usará el barrio.", "O desfecho define o que é “acertar”": "El desenlace define qué es “acertar”", "Treinar com “foi preso de novo” não é o mesmo que treinar com “cometeu crime”: o rótulo já carrega o policiamento desigual.": "Entrenar con “fue arrestado de nuevo” no es lo mismo que entrenar con “cometió un delito”: la etiqueta ya trae consigo la vigilancia policial desigual.", "As escolhas são examináveis": "Las decisiones de diseño son examinables", "Um modelo é tão bom, e tão justo, quanto o passado que o alimentou e as escolhas de quem o construiu.": "Un modelo es tan bueno, y tan justo, como el pasado que lo alimentó y las decisiones de quien lo construyó.", "Caixa branca e caixa preta": "Caja blanca y caja negra", "Tipo": "Tipo", "Como decide": "Cómo decide", "Como se interpreta": "Cómo se interpreta", "Usos típicos": "Usos típicos", "Regressão logística / scorecard": "Regresión logística / scorecard", "Caixa branca": "Caja blanca", "Soma ponderada das características": "Suma ponderada de las características", "Cada peso é lido diretamente: “cada atraso reduz a chance de aprovação em X%”": "Cada peso se lee directamente: “cada mora reduce la probabilidad de aprobación en X %”", "Crédito tradicional, triagens": "Crédito tradicional, filtros de selección", "Árvore de decisão": "Árbol de decisión", "Caixa branca (se rasa)": "Caja blanca (si es poco profundo)", "Sequência de perguntas SE/ENTÃO": "Secuencia de preguntas SI/ENTONCES", "As regras podem ser lidas como um fluxograma": "Las reglas pueden leerse como un diagrama de flujo", "Protocolos, triagem": "Protocolos, triaje", "Florestas aleatórias / gradient boosting": "Bosques aleatorios / gradient boosting", "Caixa preta": "Caja negra", "Centenas ou milhares de árvores combinadas": "Cientos o miles de árboles combinados", "Só por ferramentas de XAI, que produzem aproximações": "Solo mediante herramientas de XAI, que producen aproximaciones", "Crédito moderno, fraude, seguros": "Crédito moderno, fraude, seguros", "Redes neurais / grandes modelos de linguagem": "Redes neuronales / grandes modelos de lenguaje", "Milhares a bilhões de parâmetros em camadas": "Miles a miles de millones de parámetros en capas", "XAI aproximada; nenhum parâmetro isolado tem significado": "XAI aproximada; ningún parámetro aislado tiene significado", "Imagem, voz, texto, reconhecimento facial": "Imagen, voz, texto, reconocimiento facial", "Caixa branca não é sinônimo de justo": "Caja blanca no es sinónimo de justa", ", e caixa preta não é sinônimo de ilegal. Uma regressão perfeitamente legível pode ter um peso enorme no CEP.": ", y caja negra no es sinónimo de ilegal. Una regresión perfectamente legible puede dar un peso enorme al barrio.", ", 2019) defende que, em decisões de alto impacto, se usem": ", 2019) sostiene que, en decisiones de alto impacto, deben usarse", "modelos interpretáveis por construção": "modelos interpretables por construcción", "em vez de explicar caixas pretas depois.": "en lugar de explicar cajas negras después.", "Painel 3 · Treinamento e interpretação": "Panel 3 · Entrenamiento e interpretación", "Três modelos, os mesmos dados: o que dá para ler em cada um?": "Tres modelos, los mismos datos: ¿qué se puede leer en cada uno?", "400 clientes. Eixo horizontal: renda; eixo vertical: comprometimento da renda com dívidas. Na realidade simulada, a fronteira entre bons e maus pagadores é": "400 clientes. Eje horizontal: ingreso; eje vertical: endeudamiento sobre el ingreso. En la realidad simulada, la frontera entre buenos y malos pagadores es", "curva": "curva", "Logística": "Logística", "Árvore": "Árbol", "Rede neural": "Red neuronal", "Profundidade da árvore": "Profundidad del árbol", "Treinar": "Entrenar", "Reiniciar": "Reiniciar", "Pagou": "Pagó", "Não pagou": "No pagó", "Fundo = decisão do modelo": "Fondo = decisión del modelo", "Treine a logística: acurácia razoável, pesos legíveis, mas fronteira reta. Árvore com profundidade 2–3: regras legíveis. Rede neural: melhor acurácia, nenhum peso interpretável. É o dilema desempenho × interpretabilidade.": "Entrene la logística: exactitud razonable, pesos legibles, pero frontera recta. Árbol con profundidad 2–3: reglas legibles. Red neuronal: mejor exactitud, ningún peso interpretable. Es el dilema desempeño × interpretabilidad.", "Parte 3": "Parte 3", "O dilema da justiça: não dá para ser justo em todos os sentidos ao mesmo tempo": "El dilema de la equidad: no se puede ser justo en todos los sentidos al mismo tiempo", "Kleinberg, Mullainathan e Raghavan (2016) e Chouldechova (2017) demonstraram que, quando os grupos têm taxas-base diferentes e o preditor não é perfeito, é impossível ter, ao mesmo tempo, calibração e taxas de erro iguais entre os grupos.": "Kleinberg, Mullainathan y Raghavan (2016) y Chouldechova (2017) demostraron que, cuando los grupos tienen tasas base distintas y el predictor no es perfecto, es imposible tener al mismo tiempo calibración y tasas de error iguales entre los grupos.", "Painel 4 · Reconstruindo o dilema do COMPAS": "Panel 4 · Reconstruyendo el dilema de COMPAS", "Notas igualmente calibradas, erros desiguais": "Puntuaciones igualmente calibradas, errores desiguales", "5 mil pessoas por grupo. A nota de risco (1 a 10) é": "5.000 personas por grupo. La puntuación de riesgo (1 a 10) está", "perfeitamente calibrada": "perfectamente calibrada", "por construção. Os grupos diferem apenas na taxa-base de reincidência registrada.": "por construcción. Los grupos difieren solo en la tasa base de reincidencia registrada.", "Taxa-base do": "Tasa base del", "Nota a partir da qual é “alto risco”": "Puntuación a partir de la cual es “alto riesgo”", "Usar limiar próprio para B, de modo a igualar os falsos positivos": "Usar un umbral propio para B, de modo que se igualen los falsos positivos", "Curvas sobrepostas = calibração igual": "Curvas superpuestas = calibración igual", "Com limiar único: calibração igual (curvas sobrepostas), mas o grupo B tem mais falsos positivos — o achado da ProPublica. Ative o limiar próprio: os falsos positivos se igualam, mas o valor preditivo se separa — e agora tratamos grupos com regras diferentes. Iguale as taxas-base: o dilema desaparece.": "Con umbral único: calibración igual (curvas superpuestas), pero el grupo B tiene más falsos positivos, el hallazgo de ProPublica. Active el umbral propio: los falsos positivos se igualan, pero el valor predictivo se separa, y ahora tratamos a los grupos con reglas distintas. Iguale las tasas base: el dilema desaparece.", "Parte 3 · Justiça": "Parte 3 · Equidad", "Cada métrica de justiça responde a uma pergunta jurídica diferente": "Cada métrica de equidad responde a una pregunta jurídica distinta", "Critério": "Criterio", "Pergunta técnica": "Pregunta técnica", "Tradução jurídica": "Traducción jurídica", "Paridade demográfica": "Paridad demográfica", "Os grupos recebem a decisão favorável na mesma proporção?": "¿Los grupos reciben la decisión favorable en la misma proporción?", "Resultado igual; próximo da ideia de impacto desproporcional": "Resultado igual; cercano a la idea de impacto desproporcionado", "Igualdade de falsos positivos": "Igualdad de falsos positivos", "Inocentes ou bons pagadores são marcados como “de risco” na mesma proporção?": "¿Inocentes o buenos pagadores son marcados como “de riesgo” en la misma proporción?", "Ninguém deve suportar mais o ônus do erro por pertencer a um grupo (argumento da ProPublica)": "Nadie debe soportar más la carga del error por pertenecer a un grupo (argumento de ProPublica)", "Igualdade de falsos negativos": "Igualdad de falsos negativos", "Os casos de risco real escapam na mesma proporção?": "¿Los casos de riesgo real se escapan en la misma proporción?", "Proteção igual da coletividade e das vítimas": "Protección igual de la colectividad y de las víctimas", "Calibração / valor preditivo": "Calibración / valor predictivo", "Uma mesma nota significa o mesmo risco para todos?": "¿Una misma puntuación significa el mismo riesgo para todos?", "A prova técnica tem o mesmo valor para qualquer réu (argumento da Northpointe)": "La prueba técnica tiene el mismo valor para cualquier acusado (argumento de Northpointe)", "Quando as taxas-base diferem, escolher a métrica é escolher quem suporta o erro.": "Cuando las tasas base difieren, elegir la métrica es elegir quién soporta el error.", "Trata-se de uma escolha normativa, portanto jurídica, e não de um detalhe técnico a ser delegado ao fornecedor.": "Es una elección normativa, por lo tanto jurídica, y no un detalle técnico que pueda delegarse al proveedor.", "Parte 4": "Parte 4", "Explicabilidade (XAI): abrir a caixa preta, e o que ainda fica escondido": "Explicabilidad (XAI): abrir la caja negra, y lo que aún queda oculto", ") é o conjunto de técnicas que procura dizer, em termos compreensíveis, por que um modelo chegou a determinado resultado.": ") es el conjunto de técnicas que busca explicar, en términos comprensibles, por qué un modelo llegó a determinado resultado.", "Parte 4 · XAI": "Parte 4 · XAI", "Explicar o quê, e para quem?": "¿Explicar qué, y para quién?", "Explicação global": "Explicación global", "Como o modelo se comporta": "Cómo se comporta el modelo", "em geral": "en general", ": quais variáveis mais pesam no conjunto das decisões. Útil para auditoria e para identificar proxies.": ": qué variables pesan más en el conjunto de las decisiones. Útil para auditoría y para identificar proxies.", "Explicação local": "Explicación local", "Por que": "Por qué", "esta pessoa": "esta persona", "recebeu": "recibió", "esta decisão": "esta decisión", ". É a que interessa ao titular, ao cliente e ao processo.": ". Es la que interesa al titular, al cliente y al proceso.", "Técnica": "Técnica", "Ideia": "Idea", "Utilidade para o advogado": "Utilidad para el abogado", "Importância de variáveis": "Importancia de variables", "Quanto o desempenho piora se embaralharmos uma variável": "Cuánto empeora el desempeño si se desordena una variable", "Revela se CEP, idade ou escola têm peso relevante": "Revela si barrio, edad o colegio tienen un peso relevante", "Divide a diferença entre a nota da pessoa e a nota média entre as variáveis, como numa partilha justa (valores de Shapley, teoria dos jogos)": "Reparte la diferencia entre la puntuación de la persona y la puntuación media entre las variables, como en un reparto justo (valores de Shapley, teoría de juegos)", "Mostra o que “puxou para cima” e “puxou para baixo” na decisão do cliente": "Muestra qué “empujó hacia arriba” y qué “empujó hacia abajo” en la decisión del cliente", "Aproxima o modelo, em torno da pessoa, por um modelo simples": "Aproxima el modelo, alrededor de la persona, con un modelo simple", "Explicação local rápida, porém instável": "Explicación local rápida, aunque inestable", "Contrafactual": "Contrafactual", "Qual a menor mudança que inverteria a decisão?": "¿Cuál es el menor cambio que invertiría la decisión?", "A forma mais próxima do raciocínio jurídico: “se X fosse diferente, o resultado seria outro”": "La forma más cercana al razonamiento jurídico: “si X fuera distinto, el resultado sería otro”", "Painel 5 · Explicando uma decisão individual": "Panel 5 · Explicando una decisión individual", "Por que este cliente teve o crédito negado?": "¿Por qué a este cliente le negaron el crédito?", "Probabilidade de aprovação estimada pelo modelo (caixa preta sintética). Aprovação a partir de 50%.": "Probabilidad de aprobación estimada por el modelo (caja negra sintética). Aprobación a partir del 50 %.", "Contribuição de cada variável (SHAP)": "Contribución de cada variable (SHAP)", "Contrafactuais": "Contrafactuales", "Menor mudança em uma única variável que levaria à aprovação, mantidas as demais.": "Menor cambio en una sola variable que llevaría a la aprobación, manteniendo las demás.", "Mostre que a idade aparece como fator. Pergunte: é legítimo negar crédito por idade? Um contrafactual “se você fosse mais velho” é imutável — não serve como orientação ao cliente e pode indicar discriminação.": "Muestre que la edad aparece como factor. Pregunte: ¿es legítimo negar un crédito por la edad? Un contrafactual “si usted fuera mayor” es inmutable: no sirve como orientación al cliente y puede indicar discriminación.", "Os limites da explicação": "Los límites de la explicación", "Instabilidade": "Inestabilidad", "Efeito Rashomon": "Efecto Rashomon", "Muitos modelos diferentes têm praticamente o mesmo desempenho, mas dão razões diferentes para a mesma decisão. Qual explicação é “a verdadeira”?": "Muchos modelos distintos tienen prácticamente el mismo desempeño, pero dan razones distintas para la misma decisión. ¿Cuál explicación es “la verdadera”?", "Painel 6": "Panel 6", "Manipulação": "Manipulación", "Explicações podem ser enganadas": "Las explicaciones pueden ser engañadas", "Slack et al. (2020) construíram modelos discriminatórios cujas explicações LIME e SHAP pareciam neutras. A explicação é produzida por quem controla o sistema.": "Slack et al. (2020) construyeron modelos discriminatorios cuyas explicaciones LIME y SHAP parecían neutrales. La explicación la produce quien controla el sistema.", "Causalidade": "Causalidad", "Plausível não é causal": "Plausible no es causal", "SHAP descreve o comportamento do modelo, não o mundo. Uma variável com peso alto pode ser apenas um proxy de outra.": "SHAP describe el comportamiento del modelo, no el mundo. Una variable con peso alto puede ser solo un proxy de otra.", "Fator humano": "Factor humano", "Viés de automação": "Sesgo de automatización", "Revisores humanos tendem a acatar a recomendação da máquina. Revisão humana sem tempo, informação e autonomia é formal, e não efetiva.": "Los revisores humanos tienden a acatar la recomendación de la máquina. Una revisión humana sin tiempo, información ni autonomía es formal, no efectiva.", "Painel 6 · Efeito Rashomon": "Panel 6 · Efecto Rashomon", "Mesmo desempenho, razões diferentes": "Mismo desempeño, razones distintas", "dois modelos de crédito treinados com os mesmos 3 mil clientes. O": "dos modelos de crédito entrenados con los mismos 3.000 clientes. El", "Modelo A": "Modelo A", "usa renda e histórico de pagamentos. O": "usa el ingreso y el historial de pagos. El", "Modelo B": "Modelo B", "usa o índice socioeconômico do CEP e o histórico, sem ver a renda.": "usa el estrato socioeconómico del barrio y el historial, sin ver el ingreso.", "Como CEP e renda são fortemente associados, os dois acertam quase igualmente.": "Como estrato e ingreso están fuertemente asociados, los dos aciertan casi por igual.", "Sortear outro cliente": "Sortear otro cliente", "Ponto central: se a empresa apresentar a explicação do Modelo A, mas operar o Modelo B, o CEP desaparece do discurso. Por isso o advogado deve pedir o modelo efetivamente usado, na versão da data da decisão.": "Punto central: si la empresa presenta la explicación del Modelo A pero opera el Modelo B, el estrato desaparece del discurso. Por eso el abogado debe pedir el modelo efectivamente usado, en la versión vigente en la fecha de la decisión.", "Fechamento · Marco normativo": "Cierre · Marco normativo", "No Brasil: o que já existe e o que está em discussão": "En Brasil: lo que ya existe y lo que está en discusión", "Brasil · Em vigor": "Brasil · Vigente", "LGPD, art. 20": "LGPD (ley brasileña de datos), art. 20", "Direito de solicitar a": "Derecho a solicitar la", "revisão de decisões tomadas unicamente com base em tratamento automatizado": "revisión de decisiones tomadas únicamente con base en tratamiento automatizado", "que afetem os interesses do titular, incluindo perfil de crédito e de consumo.": "que afecten los intereses del titular, incluido el perfil crediticio y de consumo.", "§ 1º: o controlador deve fornecer": "§ 1: el responsable debe suministrar", "informações claras e adequadas sobre os critérios e procedimentos": "información clara y adecuada sobre los criterios y procedimientos", ", observados os segredos comercial e industrial. § 2º: a ANPD pode realizar": ", respetando los secretos comercial e industrial. § 2: la ANPD puede realizar", "auditoria": "auditorías", "para verificar aspectos discriminatórios.": "para verificar aspectos discriminatorios.", "Brasil · Judiciário": "Brasil · Rama Judicial", "Resolução CNJ nº 615/2025": "Resolución CNJ n.º 615/2025", "Estabelece diretrizes para o desenvolvimento e o uso de IA no Poder Judiciário, com ênfase em transparência, supervisão humana e prevenção de discriminação.": "Establece directrices para el desarrollo y el uso de IA en el Poder Judicial, con énfasis en transparencia, supervisión humana y prevención de la discriminación.", "Referência internacional · União Europeia": "Referencia internacional · Unión Europea", "AI Act (Regulamento UE 2024/1689)": "AI Act (Reglamento UE 2024/1689)", "Abordagem por níveis de risco. Crédito, emprego e administração da justiça são áreas de": "Enfoque por niveles de riesgo. Crédito, empleo y administración de justicia son áreas de", "alto risco": "alto riesgo", ". O art. 86 prevê o direito a explicação de decisões individuais tomadas com base nesses sistemas.": ". El art. 86 prevé el derecho a la explicación de decisiones individuales tomadas con base en estos sistemas.", "Brasil · Em tramitação": "Brasil · En trámite", "PL 2.338/2023 (Marco Legal da IA)": "PL 2.338/2023 (Marco Legal de la IA)", "Aprovado pelo Senado em dezembro de 2024; em análise por comissão especial da Câmara desde 2025. Em outubro de 2026, o parecer do relator ainda não havia sido apresentado.": "Aprobado por el Senado en diciembre de 2024; en análisis por una comisión especial de la Cámara desde 2025. En octubre de 2026, el ponente aún no había presentado su informe.", "Verificar a tramitação antes da aula.": "Verificar el trámite antes de la clase.", "Fechamento · Debate": "Cierre · Debate", "E na Colômbia? Como o direito colombiano responde a essas questões?": "¿Y en Colombia? ¿Cómo responde el derecho colombiano a estas cuestiones?", "Existe um direito equivalente à revisão de decisões automatizadas do art. 20 da LGPD?": "¿Existe un derecho equivalente a la revisión de decisiones automatizadas del art. 20 de la LGPD brasileña?", "Quem fiscaliza vieses discriminatórios em sistemas de IA, e com que instrumentos?": "¿Quién vigila los sesgos discriminatorios en sistemas de IA, y con qué instrumentos?", "Como o Judiciário colombiano tem tratado o uso de IA em decisões judiciais?": "¿Cómo ha tratado la Rama Judicial colombiana el uso de IA en decisiones judiciales?", "Há uma lei geral de IA em vigor ou em discussão? Ela adota o modelo de riscos do AI Act?": "¿Hay una ley general de IA vigente o en discusión? ¿Adopta el modelo de riesgos del AI Act?", "Mostrar referências para o debate": "Mostrar referencias para el debate", "Ocultar referências": "Ocultar referencias", "Proteção de dados": "Protección de datos", "Regime geral de proteção de dados pessoais. A autoridade é a Superintendencia de Industria y Comercio (SIC).": "Régimen general de protección de datos personales. La autoridad es la Superintendencia de Industria y Comercio (SIC).", "Política pública": "Política pública", "Política Nacional de IA, aprovada em 14 de fevereiro de 2025, com mais de 100 ações previstas até 2030.": "Política Nacional de IA, aprobada el 14 de febrero de 2025, con más de 100 acciones previstas hasta 2030.", "Jurisprudência": "Jurisprudencia", "A Corte Constitucional analisou o uso do ChatGPT por um juiz em uma tutela e fixou critérios de transparência e responsabilidade para o uso de IA no Judiciário.": "La Corte Constitucional analizó el uso de ChatGPT por un juez en una tutela y fijó criterios de transparencia y responsabilidad para el uso de IA en la Rama Judicial.", "Em tramitação": "En trámite", "Proposta de regulação geral da IA, com classificação por níveis de risco. Teve parecer favorável para o primeiro debate em 2026.": "Propuesta de regulación general de la IA, con clasificación por niveles de riesgo. Recibió ponencia positiva para primer debate en 2026.", "Verificar a tramitação.": "Verificar el trámite.", "Deixe a turma responder antes de mostrar as referências. Pontos para provocar: a Ley 1581 não traz um artigo equivalente ao art. 20 da LGPD sobre decisões automatizadas; a T-323 trata de IA generativa usada pelo juiz, não de modelos de risco como o COMPAS.": "Deje que el grupo responda antes de mostrar las referencias. Puntos para provocar: la Ley 1581 no trae un artículo equivalente al art. 20 de la LGPD sobre decisiones automatizadas; la T-323 trata de IA generativa usada por el juez, no de modelos de riesgo como COMPAS.", "Checklist do advogado diante de uma decisão automatizada": "Lista de verificación del abogado ante una decisión automatizada", "Sobre o sistema": "Sobre el sistema", "Qual a": "¿Cuál es la", "finalidade": "finalidad", "do sistema e qual o seu peso na decisão: determinante ou auxiliar?": "del sistema y cuál es su peso en la decisión: ¿determinante o auxiliar?", "Quais": "¿Qué", "variáveis": "variables", "são usadas? Há possíveis proxies (CEP, escola, idade, nome)?": "se usan? ¿Hay posibles proxies (barrio, estrato, colegio, edad, apellido)?", "Qual o": "¿Cuál es la", "rótulo": "etiqueta", "de treino? O que o modelo aprendeu a prever, exatamente?": "de entrenamiento? ¿Qué aprendió a predecir el modelo, exactamente?", "Origem, período e": "Origen, período y", "representatividade": "representatividad", "dos dados de treino, por grupo.": "de los datos de entrenamiento, por grupo.", "Versão do modelo": "Versión del modelo", "vigente na data da decisão e respectivos logs.": "vigente en la fecha de la decisión y sus registros (logs).", "Sobre a decisão e o controle": "Sobre la decisión y el control", "Métricas de desempenho": "Métricas de desempeño", "(falsos positivos, falsos negativos, valor preditivo), e não só a acurácia global.": "(falsos positivos, falsos negativos, valor predictivo), y no solo la exactitud global.", "Qual": "¿Qué", "critério de justiça": "criterio de equidad", "foi adotado, e com que justificativa?": "se adoptó, y con qué justificación?", "Explicação individual": "Explicación individual", "da decisão, de preferência contrafactual.": "de la decisión, preferiblemente contrafactual.", "Avaliação de impacto": "Evaluación de impacto", "algorítmico e auditorias realizadas.": "algorítmico y auditorías realizadas.", "Revisão humana efetiva": "Revisión humana efectiva", ": quem revisa, com que informação, autonomia e taxa de reversão.": ": quién revisa, con qué información, autonomía y tasa de revocación.", "Referências": "Referencias", "Rede de Observatórios da Segurança (2019)": "Rede de Observatórios da Segurança (2019)", "Lei 13.709/2018": "Lei 13.709/2018 (LGPD, Brasil)", "Regulamento (UE) 2024/1689": "Reglamento (UE) 2024/1689", "Resolução CNJ 615/2025": "Resolução CNJ 615/2025 (Brasil)", "PL 2.338/2023": "PL 2.338/2023 (Brasil)", "O algoritmo não elimina a escolha humana: ele a": "El algoritmo no elimina la elección humana: la", "desloca": "desplaza", "para os dados, as métricas e os limiares. É lá que o Direito precisa chegar.": "hacia los datos, las métricas y los umbrales. Es allí donde el Derecho debe llegar.", "Coordenador do IAM · Universidade Presbiteriana Mackenzie": "Coordinador del IAM · Universidade Presbiteriana Mackenzie", "Notas": "Notas", "Tela cheia": "Pantalla completa"};
+let LANG='pt';try{if(localStorage.getItem('xai-lang')==='es')LANG='es'}catch(e){}
+const T=(pt,es)=>LANG==='es'?es:pt;
+const relang={};
+['imbOut','imbSay','imbPv','pxRates','pxW','pxSay','pxBiasV','pxCorrV','mdStatus','mdBoard','mdInfo','fOut','fSay','exCtl','exP','exV','exBars','exBase','exCf','rsPerson','rsOut','rsSay','hintBtn','count','langBtn'].forEach(id=>{const el=document.getElementById(id);if(el)el.dataset.dyn='1'});
+/* ---------- utilidades ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(u===0)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const sig=z=>1/(1+Math.exp(-z));
+const pct=(x,d=1)=>(x*100).toFixed(d).replace('.',',')+(LANG==='es'?' %':'%');
+const fmt=(x,d=2)=>x.toFixed(d).replace('.',',').replace('-','−');
+const probe=document.createElement('i');probe.style.display='none';probe.dataset.dyn='1';document.body.appendChild(probe);
+function C(v){probe.style.color=`var(${v})`;return getComputedStyle(probe).color}
+function alpha(c,a){const m=c.match(/[\d.]+/g);return m?`rgba(${m[0]},${m[1]},${m[2]},${a})`:c}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function row(label,v,cls,txt){return `<div class="row"><span>${label}</span><div class="track"><i class="${cls}" style="width:${Math.max(0,Math.min(100,v*100))}%"></i></div><span class="v">${txt??pct(v)}</span></div>`}
+const GA=()=>`<span class="ga">${T('Grupo A','Grupo A')}</span>`,GB=()=>`<span class="gb">${T('Grupo B','Grupo B')}</span>`;
+
+function trainLR(X,y,opt={}){
+  const n=X.length,d=X[0].length,wt=opt.wt,ep=opt.ep||300,lr=opt.lr||0.8,l2=opt.l2??0.001;
+  const mu=Array(d).fill(0),sd=Array(d).fill(0);
+  for(const x of X)for(let j=0;j<d;j++)mu[j]+=x[j]/n;
+  for(const x of X)for(let j=0;j<d;j++)sd[j]+=(x[j]-mu[j])**2/n;
+  for(let j=0;j<d;j++)sd[j]=Math.sqrt(sd[j])||1;
+  const Z=X.map(x=>x.map((v,j)=>(v-mu[j])/sd[j]));
+  const w=Array(d).fill(0);let b=0,W=0;for(let i=0;i<n;i++)W+=wt?wt[i]:1;
+  for(let e=0;e<ep;e++){const g=Array(d).fill(0);let gb=0;
+    for(let i=0;i<n;i++){let z=b;const zi=Z[i];for(let j=0;j<d;j++)z+=w[j]*zi[j];const r=(sig(z)-y[i])*(wt?wt[i]:1);for(let j=0;j<d;j++)g[j]+=r*zi[j];gb+=r}
+    for(let j=0;j<d;j++)w[j]-=lr*(g[j]/W+l2*w[j]);b-=lr*gb/W}
+  const wr=w.map((v,j)=>v/sd[j]);let br=b;for(let j=0;j<d;j++)br-=wr[j]*mu[j];
+  return{ws:w,mu,sd,w:wr,b:br,z:x=>{let z=br;for(let j=0;j<d;j++)z+=wr[j]*x[j];return z},p(x){return sig(this.z(x))}};
+}
+
+/* ---------- Painel 1: desbalanceamento ---------- */
+function initImb(){
+  const r=rng(11);
+  const mkA=()=>{const x1=gauss(r),x2=gauss(r);return{g:0,x1,x2,y:(1.6*x1+0.4*x2+0.6*gauss(r)>0)?1:0}};
+  const mkB=()=>{const x1=-0.9+0.6*gauss(r),x2=gauss(r);return{g:1,x1,x2,y:(0.2*(x1+0.9)+1.6*x2+0.6*gauss(r)>0)?1:0}};
+  const poolA=Array.from({length:2000},mkA),poolB=Array.from({length:1000},mkB);
+  const testA=Array.from({length:3000},mkA),testB=Array.from({length:3000},mkB);
+  const cv=$('#imbCv'),ctx=cv.getContext('2d');
+  function ev(m,S){let err=0,pos=0,fn=0,ap=0;for(const p of S){const d=m.p([p.x1,p.x2])>=0.5?1:0;if(d!==p.y)err++;if(p.y){pos++;if(!d)fn++}if(d)ap++}return{err:err/S.length,fnr:fn/pos,ap:ap/S.length}}
+  function run(){
+    const P=+$('#imbP').value/100,rw=$('#imbW').checked;$('#imbPv').textContent=pct(P,0);
+    const nB=Math.round(2000*P),nA=2000-nB,tr=[...poolA.slice(0,nA),...poolB.slice(0,nB)];
+    const wt=rw?tr.map(p=>p.g?nA/nB:1):null;
+    const m=trainLR(tr.map(p=>[p.x1,p.x2]),tr.map(p=>p.y),{wt,ep:250});
+    const a=ev(m,testA),b=ev(m,testB),glob=(1-P)*(1-a.err)+P*(1-b.err);
+    $('#imbOut').innerHTML=`<div class="kpis"><div class="kpi"><b>${pct(glob)}</b><small>${T(`acurácia geral (população com ${pct(P,0)} de B)`,`exactitud general (población con ${pct(P,0)} de B)`)}</small></div></div>
+      <table><thead><tr><th></th><th class="n ga">${T('Grupo A','Grupo A')}</th><th class="n gb">${T('Grupo B','Grupo B')}</th></tr></thead><tbody>
+      <tr><td>${T('Taxa de erro','Tasa de error')}</td><td class="n">${pct(a.err)}</td><td class="n">${pct(b.err)}</td></tr>
+      <tr><td>${T('Bons pagadores negados','Buenos pagadores rechazados')}</td><td class="n">${pct(a.fnr)}</td><td class="n"><b>${pct(b.fnr)}</b></td></tr>
+      <tr><td>${T('Taxa de aprovação','Tasa de aprobación')}</td><td class="n">${pct(a.ap)}</td><td class="n">${pct(b.ap)}</td></tr></tbody></table>`;
+    const ratio=fmt(b.fnr/Math.max(a.fnr,1e-3),1).replace('−','');
+    $('#imbSay').innerHTML=b.fnr>a.fnr*1.3
+      ?T(`A acurácia geral de <b>${pct(glob)}</b> esconde o problema: no grupo B, <b>${pct(b.fnr)}</b> dos bons pagadores têm o crédito negado, ${ratio} vezes a taxa do grupo A. O modelo aprendeu a regra da maioria (“renda comprovada”) e a aplicou a todos.`,
+         `La exactitud general de <b>${pct(glob)}</b> esconde el problema: en el grupo B, al <b>${pct(b.fnr)}</b> de los buenos pagadores se le niega el crédito, ${ratio} veces la tasa del grupo A. El modelo aprendió la regla de la mayoría (“ingreso demostrable”) y la aplicó a todos.`)
+      :T(`Com representação adequada, o modelo passa a considerar o histórico de pagamentos e o erro no grupo B se aproxima do grupo A. Observe o que acontece com a acurácia geral e com o erro do grupo A.`,
+         `Con una representación adecuada, el modelo empieza a considerar el historial de pagos y el error en el grupo B se acerca al del grupo A. Observe qué pasa con la exactitud general y con el error del grupo A.`);
+    draw(tr,m);
+  }
+  function draw(tr,m){
+    const W=cv.width,H=cv.height,L=54,B=46,R=14,Tp=14,pw=W-L-R,ph=H-Tp-B,lo=-3,hi=3;
+    const X=v=>L+(v-lo)/(hi-lo)*pw,Y=v=>Tp+ph-(v-lo)/(hi-lo)*ph;
+    const mute=C('--mute'),line=C('--line'),ok=C('--ok'),ga=C('--ga'),gb=C('--gb');
+    ctx.clearRect(0,0,W,H);
+    const n=60;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=lo+(i+.5)*(hi-lo)/n,y=lo+(j+.5)*(hi-lo)/n;if(m.p([x,y])>=.5){ctx.fillStyle=alpha(ok,.14);const x0=Math.round(X(x-(hi-lo)/n/2)),x1=Math.round(X(x+(hi-lo)/n/2)),y0=Math.round(Y(y+(hi-lo)/n/2)),y1=Math.round(Y(y-(hi-lo)/n/2));ctx.fillRect(x0,y0,x1-x0,y1-y0)}}
+    ctx.strokeStyle=line;ctx.lineWidth=1;ctx.strokeRect(L,Tp,pw,ph);
+    const show=[...tr.filter(p=>!p.g).slice(0,450),...tr.filter(p=>p.g).slice(0,300)];
+    for(const p of show){const c=p.g?gb:ga,x=X(p.x1),y=Y(p.x2);if(x<L||x>L+pw||y<Tp||y>Tp+ph)continue;ctx.beginPath();if(p.g)ctx.rect(x-4,y-4,8,8);else ctx.arc(x,y,4,0,7);
+      if(p.y){ctx.fillStyle=alpha(c,.85);ctx.fill()}else{ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.stroke()}}
+    const [w1,w2]=m.w,b=m.b;
+    ctx.save();ctx.beginPath();ctx.rect(L,Tp,pw,ph);ctx.clip();ctx.strokeStyle=C('--mag');ctx.lineWidth=3;ctx.beginPath();
+    if(Math.abs(w2)>1e-6){ctx.moveTo(X(lo),Y(-(b+w1*lo)/w2));ctx.lineTo(X(hi),Y(-(b+w1*hi)/w2))}else{ctx.moveTo(X(-b/w1),Y(lo));ctx.lineTo(X(-b/w1),Y(hi))}
+    ctx.stroke();ctx.restore();
+    ctx.fillStyle=mute;ctx.font='19px "Barlow",sans-serif';ctx.textAlign='center';
+    ctx.fillText(T('Renda comprovada →','Ingreso demostrable →'),L+pw/2,H-14);
+    ctx.save();ctx.translate(18,Tp+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText(T('Histórico de contas pagas →','Historial de facturas pagadas →'),0,0);ctx.restore();
+  }
+  $('#imbP').addEventListener('input',run);$('#imbW').addEventListener('change',run);run();
+  return run;
+}
+
+/* ---------- Painel 2: proxy ---------- */
+function initProxy(){
+  const N=4000,base=[];const r=rng(7);
+  for(let i=0;i<N;i++){base.push({g:i%2,m:gauss(r),u:r(),ne:gauss(r),nh:gauss(r)})}
+  function run(){
+    const bias=+$('#pxBias').value,c=+$('#pxCorr').value,sens=$('#pxSens').checked;
+    $('#pxBiasV').textContent=bias===0?T('nenhuma','ninguna'):fmt(bias,1);$('#pxCorrV').textContent=c===0?T('nenhuma','ninguna'):pct(c,0);
+    const D=base.map(p=>{const z=p.u<(p.g?0.5+c/2:0.5-c/2)?1:0;const e=p.m+0.6*p.ne;const yq=(p.m+0.5*p.nh>0.3)?1:0;const yh=(p.m+0.5*p.nh-bias*p.g>0.3)?1:0;return{g:p.g,z,e,yq,yh}});
+    const X=D.map(p=>sens?[p.e,p.z,p.g]:[p.e,p.z]);
+    const m=trainLR(X,D.map(p=>p.yh),{ep:300});
+    const R={q:[0,0],h:[0,0],m:[0,0]},n=[0,0];
+    D.forEach((p,i)=>{n[p.g]++;R.q[p.g]+=p.yq;R.h[p.g]+=p.yh;R.m[p.g]+=m.p(X[i])>=0.5?1:0});
+    for(const k in R)R[k]=R[k].map((v,g)=>v/n[g]);
+    $('#pxRates').innerHTML=`<p class="small mute" style="margin:0 0 4px">${T('Mérito real (qualificação)','Mérito real (calificación)')}</p>${row(GA(),R.q[0],'bA')}${row(GB(),R.q[1],'bB')}
+      <p class="small mute" style="margin:8px 0 4px">${T('Decisões históricas (rótulo de treino)','Decisiones históricas (etiqueta de entrenamiento)')}</p>${row(GA(),R.h[0],'bA')}${row(GB(),R.h[1],'bB')}
+      <p class="small mute" style="margin:8px 0 4px"><b>${T('Modelo treinado','Modelo entrenado')}</b></p>${row(GA(),R.m[0],'bA')}${row(GB(),R.m[1],'bB')}`;
+    const names=[T('Escolaridade e experiência','Escolaridad y experiencia'),T('Mora no bairro X (CEP)','Vive en el barrio X (estrato)'),T('Pertence ao grupo B','Pertenece al grupo B')];const mx=3;
+    const st='grid-template-columns:170px minmax(0,1fr) 64px';
+    $('#pxW').innerHTML=m.ws.map((w,j)=>`<div class="row" style="${st}"><span>${names[j]}</span><div class="shap"><div class="ax">${w>=0?`<i class="bN" style="left:50%;width:${Math.min(50,w/mx*50)}%"></i>`:`<i class="bM" style="right:50%;width:${Math.min(50,-w/mx*50)}%"></i>`}</div></div><span class="v">${fmt(w)}</span></div>`).join('')+(sens?'':`<div class="row mute" style="${st}"><span>${names[2]}</span><span class="small">${T('não usado pelo modelo','no usado por el modelo')}</span><span></span></div>`);
+    const gap=R.m[0]-R.m[1],wz=m.ws[1];
+    let s;
+    if(bias===0)s=T('Sem discriminação histórica, os rótulos refletem o mérito e o modelo aprova os grupos na mesma proporção, mesmo usando o CEP.','Sin discriminación histórica, las etiquetas reflejan el mérito y el modelo aprueba a los grupos en la misma proporción, aun usando el barrio.');
+    else if(sens)s=T(`O modelo <b>copiou a discriminação</b> do passado: aprova ${pct(R.m[0])} do grupo A e ${pct(R.m[1])} do grupo B, embora a qualificação seja idêntica. O atributo “grupo” recebeu peso negativo.`,`El modelo <b>copió la discriminación</b> del pasado: aprueba al ${pct(R.m[0])} del grupo A y al ${pct(R.m[1])} del grupo B, aunque la calificación es idéntica. El atributo “grupo” recibió un peso negativo.`);
+    else if(c>=0.4)s=T(`Mesmo <b>sem usar o grupo</b>, a diferença de aprovação persiste (${fmt(gap*100,1).replace('−','')} pontos percentuais). O modelo transferiu o peso para o <b>CEP</b> (peso ${fmt(wz)}), que funciona como proxy do grupo.`,`Aun <b>sin usar el grupo</b>, la diferencia de aprobación persiste (${fmt(gap*100,1).replace('−','')} puntos porcentuales). El modelo trasladó el peso al <b>barrio</b> (peso ${fmt(wz)}), que funciona como proxy del grupo.`);
+    else s=T(`Com pouca associação entre CEP e grupo, o modelo não encontra um proxy e a disparidade cai para ${fmt(Math.abs(gap)*100,1)} pontos percentuais. No mundo real, porém, há muitos proxies disponíveis ao mesmo tempo.`,`Con poca asociación entre barrio y grupo, el modelo no encuentra un proxy y la disparidad cae a ${fmt(Math.abs(gap)*100,1)} puntos porcentuales. En el mundo real, sin embargo, hay muchos proxies disponibles al mismo tiempo.`);
+    $('#pxSay').innerHTML=s;
+  }
+  ['#pxBias','#pxCorr'].forEach(id=>$(id).addEventListener('input',run));$('#pxSens').addEventListener('change',run);run();
+  return run;
+}
+
+/* ---------- Painel 3: modelos ---------- */
+function initModels(){
+  const r=rng(23);const gen=n=>Array.from({length:n},()=>{const x=r(),y=r();const l=r()<sig(14*(x-0.18-0.62*y*y))?1:0;return{x,y,l}});
+  const tr=gen(400),te=gen(600);
+  const cv=$('#mdCv'),ctx=cv.getContext('2d');let kind='lr',model=null,anim=0,board={},statusFn=null;
+  const U=v=>(v-0.5)*4;
+  const H=10;
+  function acc(f){let a=0;for(const p of te)a+=((f(p.x,p.y)>=.5?1:0)===p.l)?1:0;return a/te.length}
+  function loss(f){let s=0;for(const p of tr){const q=Math.min(1-1e-6,Math.max(1e-6,f(p.x,p.y)));s-=p.l*Math.log(q)+(1-p.l)*Math.log(1-q)}return s/tr.length}
+  function makeLR(){const th=[0,0,0];return{th,f:(x,y)=>sig(th[0]*U(x)+th[1]*U(y)+th[2]),step(k){for(let s=0;s<k;s++){const g=[0,0,0];for(const p of tr){const d=sig(th[0]*U(p.x)+th[1]*U(p.y)+th[2])-p.l;g[0]+=d*U(p.x);g[1]+=d*U(p.y);g[2]+=d}for(let j=0;j<3;j++)th[j]-=0.8*g[j]/tr.length}},steps:300,per:5}}
+  function makeNN(){const rr=rng(5);const P=4*H+1,th=new Float64Array(P);for(let h=0;h<H;h++){th[2*h]=gauss(rr)*1.2;th[2*h+1]=gauss(rr)*1.2;th[2*H+h]=gauss(rr)*0.5;th[3*H+h]=gauss(rr)*0.5}
+    const m=new Float64Array(P),v=new Float64Array(P);let t=0;
+    const f=(x,y)=>{const u=U(x),w=U(y);let z=th[4*H];for(let h=0;h<H;h++)z+=th[3*H+h]*Math.tanh(th[2*h]*u+th[2*h+1]*w+th[2*H+h]);return sig(z)};
+    return{th,f,step(k){for(let s=0;s<k;s++){const g=new Float64Array(P);for(const p of tr){const u=U(p.x),w=U(p.y);const a=new Float64Array(H);let z=th[4*H];for(let h=0;h<H;h++){a[h]=Math.tanh(th[2*h]*u+th[2*h+1]*w+th[2*H+h]);z+=th[3*H+h]*a[h]}const d=sig(z)-p.l;g[4*H]+=d;for(let h=0;h<H;h++){g[3*H+h]+=d*a[h];const da=d*th[3*H+h]*(1-a[h]*a[h]);g[2*h]+=da*u;g[2*h+1]+=da*w;g[2*H+h]+=da}}
+      t++;for(let j=0;j<P;j++){const gj=g[j]/tr.length;m[j]=.9*m[j]+.1*gj;v[j]=.999*v[j]+.001*gj*gj;th[j]-=0.04*(m[j]/(1-.9**t))/(Math.sqrt(v[j]/(1-.999**t))+1e-8)}}},steps:1500,per:20}}
+  function cart(P,depth){const gini=a=>{if(!a.length)return 0;let s=0;for(const p of a)s+=p.l;const q=s/a.length;return 2*q*(1-q)};
+    const build=(a,d)=>{let s=0;for(const p of a)s+=p.l;const node={n:a.length,q:a.length?s/a.length:0};if(d===0||a.length<16||node.q===0||node.q===1)return node;
+      let best=null;const g0=gini(a);for(const f of ['x','y'])for(let k=1;k<20;k++){const t=k/20,L=[],R=[];for(const p of a)(p[f]<=t?L:R).push(p);if(L.length<8||R.length<8)continue;const g=(L.length*gini(L)+R.length*gini(R))/a.length;if(!best||g<best.g)best={g,f,t,L,R}}
+      if(!best||best.g>=g0-1e-4)return node;node.f=best.f;node.t=best.t;node.L=build(best.L,d-1);node.R=build(best.R,d-1);return node};return build(P,depth)}
+  const tp=(n,x,y)=>{while(n.f)n=(n.f==='x'?x:y)<=n.t?n.L:n.R;return n.q};
+  const rules=(n,bd={x:[0,1],y:[0,1]},out=[])=>{if(!n.f){const path=[];for(const [k,nm] of [['x',T('renda','ingreso')],['y',T('comprometimento','endeudamiento')]]){const [lo,hi]=bd[k];if(lo>0&&hi<1)path.push(`${nm} ${T('entre','entre')} ${fmt(lo)} ${T('e','y')} ${fmt(hi)}`);else if(lo>0)path.push(`${nm} &gt; ${fmt(lo)}`);else if(hi<1)path.push(`${nm} ≤ ${fmt(hi)}`)}out.push({path,q:n.q,n:n.n});return out}
+    const L={...bd,[n.f]:[bd[n.f][0],Math.min(bd[n.f][1],n.t)]},R={...bd,[n.f]:[Math.max(bd[n.f][0],n.t),bd[n.f][1]]};rules(n.L,L,out);rules(n.R,R,out);return out};
+  function draw(f){
+    const W=cv.width,Hh=cv.height,L=50,B=44,R=10,Tp=10,pw=W-L-R,ph=Hh-Tp-B;const X=v=>L+v*pw,Y=v=>Tp+ph-v*ph;
+    const ok=C('--ok'),mag=C('--mag'),mute=C('--mute'),line=C('--line');ctx.clearRect(0,0,W,Hh);
+    if(f){const n=56;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=(i+.5)/n,y=(j+.5)/n,q=f(x,y);ctx.fillStyle=q>=.5?alpha(ok,.08+.22*(q-.5)*2):alpha(mag,.08+.22*(.5-q)*2);const x0=Math.round(X(i/n)),x1=Math.round(X((i+1)/n)),y0=Math.round(Y((j+1)/n)),y1=Math.round(Y(j/n));ctx.fillRect(x0,y0,x1-x0,y1-y0)}}
+    ctx.strokeStyle=line;ctx.strokeRect(L,Tp,pw,ph);
+    for(const p of tr){ctx.beginPath();ctx.arc(X(p.x),Y(p.y),3.6,0,7);ctx.fillStyle=p.l?alpha(ok,.9):alpha(mag,.9);ctx.fill()}
+    ctx.fillStyle=mute;ctx.font='19px "Barlow",sans-serif';ctx.textAlign='center';ctx.fillText(T('Renda →','Ingreso →'),L+pw/2,Hh-12);
+    ctx.save();ctx.translate(16,Tp+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText(T('Comprometimento com dívidas →','Endeudamiento →'),0,0);ctx.restore();
+  }
+  const names=()=>({lr:T('Regressão logística','Regresión logística'),tree:T('Árvore de decisão','Árbol de decisión'),nn:T('Rede neural','Red neuronal')});
+  function info(){
+    const el=$('#mdInfo');
+    if(kind==='lr'){if(!model||!model.done){el.innerHTML=T(`<h3>Regressão logística</h3><p>Soma ponderada das variáveis, convertida em probabilidade. A fronteira de decisão é sempre uma <b>linha reta</b>.</p><p class="mute small">Clique em Treinar para ver os pesos sendo ajustados.</p>`,`<h3>Regresión logística</h3><p>Suma ponderada de las variables, convertida en probabilidad. La frontera de decisión es siempre una <b>línea recta</b>.</p><p class="mute small">Haga clic en Entrenar para ver cómo se ajustan los pesos.</p>`);return}
+      const th=model.th,o1=fmt(Math.exp(th[0]*0.4)),o2=fmt(Math.exp(th[1]*0.4));
+      const eq=`${fmt(th[2])} ${th[0]<0?'−':'+'} ${fmt(Math.abs(th[0]))}·${T('renda','ingreso')} ${th[1]<0?'−':'+'} ${fmt(Math.abs(th[1]))}·${T('comprometimento','endeudamiento')}`;
+      el.innerHTML=T(`<h3>Como ler este modelo</h3><p class="mono">chance = σ(${eq})</p>
+      <ul class="l"><li>Cada +0,1 na renda (escala de 0 a 1) multiplica a chance (odds) de pagar por <b>${o1}</b>.</li><li>Cada +0,1 no comprometimento multiplica essa chance por <b>${o2}</b>.</li></ul>
+      <div class="say">Totalmente legível, mas a reta não acompanha a realidade curva: o modelo erra sistematicamente nos cantos.</div>`,
+      `<h3>Cómo leer este modelo</h3><p class="mono">odds = σ(${eq})</p>
+      <ul class="l"><li>Cada +0,1 en el ingreso (escala de 0 a 1) multiplica las odds de pagar por <b>${o1}</b>.</li><li>Cada +0,1 en el endeudamiento multiplica esas odds por <b>${o2}</b>.</li></ul>
+      <div class="say">Totalmente legible, pero la recta no sigue la realidad curva: el modelo se equivoca sistemáticamente en las esquinas.</div>`)}
+    else if(kind==='tree'){const rs=model?rules(model.root):[];el.innerHTML=`<h3>${T('Regras aprendidas','Reglas aprendidas')} (${rs.length})</h3><div class="rules">${rs.map(x=>`<div>${T('SE','SI')} ${x.path.join(T(' E ',' Y '))||T('(sempre)','(siempre)')} ${T('ENTÃO','ENTONCES')} <b style="color:${x.q>=.5?'var(--ok)':'var(--mag)'}">${x.q>=.5?T('aprova','aprueba'):T('nega','rechaza')}</b> <span class="mute">(${pct(x.q,0)} ${T('pagaram','pagaron')}, n=${x.n})</span></div>`).join('')}</div>
+      <p class="small mute" style="margin-top:8px">${T('Com profundidade alta, as regras se multiplicam e a árvore deixa de ser legível na prática.','Con mayor profundidad, las reglas se multiplican y el árbol deja de ser legible en la práctica.')}</p>`}
+    else{if(!model||!model.done){el.innerHTML=T(`<h3>Rede neural</h3><p>2 entradas, 10 neurônios ocultos, 1 saída: <b>${4*H+1} parâmetros</b>. Pode desenhar fronteiras curvas.</p><p class="mute small">Clique em Treinar.</p>`,`<h3>Red neuronal</h3><p>2 entradas, 10 neuronas ocultas, 1 salida: <b>${4*H+1} parámetros</b>. Puede trazar fronteras curvas.</p><p class="mute small">Haga clic en Entrenar.</p>`);return}
+      const ps=Array.from(model.th).map(v=>fmt(v)).join(' · ');
+      el.innerHTML=T(`<h3>Como ler este modelo?</h3><p>Estes são os ${4*H+1} parâmetros aprendidos:</p><p class="mono">${ps}</p>
+      <div class="say">Nenhum número, isoladamente, explica a decisão. A fronteira se curva para acompanhar os dados (às vezes até demais), mas para saber <b>por que</b> um cliente foi negado precisamos de técnicas de XAI (Painel 5). Modelos reais têm milhões de parâmetros.</div>`,
+      `<h3>¿Cómo leer este modelo?</h3><p>Estos son los ${4*H+1} parámetros aprendidos:</p><p class="mono">${ps}</p>
+      <div class="say">Ningún número, por sí solo, explica la decisión. La frontera se curva para seguir los datos (a veces demasiado), pero para saber <b>por qué</b> se rechazó a un cliente necesitamos técnicas de XAI (Panel 5). Los modelos reales tienen millones de parámetros.</div>`)}
+  }
+  function boardHtml(){const nm=names();$('#mdBoard').innerHTML=Object.keys(board).length?`<p style="margin:10px 0 4px"><b>${T('Acurácia em clientes novos','Exactitud en clientes nuevos')}</b></p>`+Object.keys(nm).map(k=>board[k]!=null?row(nm[k],board[k],k==='nn'?'bM':'bN'):'').join(''):''}
+  function setStatus(fn){statusFn=fn;$('#mdStatus').innerHTML=fn?fn():''}
+  function finish(){const a=acc(model.f),k=kind;board[k]=a;setStatus(()=>T(`${names()[k]} treinada · acurácia em 600 clientes novos: <b>${pct(a)}</b>`,`${names()[k]} entrenada · exactitud en 600 clientes nuevos: <b>${pct(a)}</b>`));boardHtml();info()}
+  function train(){cancelAnimationFrame(anim);
+    if(kind==='tree'){const d=+$('#mdDepth').value;const root=cart(tr,d);model={root,f:(x,y)=>tp(root,x,y),done:true};draw(model.f);finish();return}
+    model=kind==='lr'?makeLR():makeNN();let s=0;
+    const tick=()=>{const k=reduce?model.steps:model.per;model.step(k);s+=k;draw(model.f);const ss=s,ls=fmt(loss(model.f),3),tot=model.steps;setStatus(()=>T(`Treinando… passo ${ss} de ${tot} · erro (log-loss): ${ls}`,`Entrenando… paso ${ss} de ${tot} · error (log-loss): ${ls}`));if(s<model.steps)anim=requestAnimationFrame(tick);else{model.done=true;finish()}};tick();}
+  function setKind(k){kind=k;cancelAnimationFrame(anim);model=null;['lr','tree','nn'].forEach(x=>$('#m-'+x).setAttribute('aria-pressed',x===k));$('#depthBox').style.display=k==='tree'?'block':'none';setStatus(null);draw(null);info();if(k==='tree')train()}
+  ['lr','tree','nn'].forEach(k=>$('#m-'+k).addEventListener('click',()=>setKind(k)));
+  $('#mdTrain').addEventListener('click',train);$('#mdReset').addEventListener('click',()=>{board={};boardHtml();setKind(kind)});
+  $('#mdDepth').addEventListener('input',()=>{$('#mdDepthV').textContent=$('#mdDepth').value;if(kind==='tree')train()});
+  $('#mdDepthV').textContent=$('#mdDepth').value;setKind('lr');
+  return()=>{info();boardHtml();if(statusFn)$('#mdStatus').innerHTML=statusFn();draw(model&&model.done?model.f:null)};
+}
+
+/* ---------- Painel 4: dilema da justiça ---------- */
+function initFair(){
+  const cv=$('#fCv'),ctx=cv.getContext('2d');
+  function pop(base,seed){const r=rng(seed),mu=Math.log(base/(1-base))*1.25;return Array.from({length:5000},()=>{const s=sig(mu+1.2*gauss(r));return{s,y:r()<s?1:0}})}
+  const conf=(P,t)=>{let tp=0,fp=0,tn=0,fn=0;for(const p of P){const h=p.s>=t;if(h&&p.y)tp++;else if(h)fp++;else if(p.y)fn++;else tn++}return{fpr:fp/(fp+tn),fnr:fn/(fn+tp),ppv:tp/Math.max(1,tp+fp)}};
+  function run(){
+    const bA=+$('#fA').value,bB=+$('#fB').value,Tn=+$('#fT').value,eq=$('#fEq').checked;
+    $('#fAv').textContent=pct(bA,0);$('#fBv').textContent=pct(bB,0);$('#fTv').textContent=Tn;
+    const A=pop(bA,101),B=pop(bB,202),tA=(Tn-1)/10;const cA=conf(A,tA);let tB=tA;
+    if(eq){let best=1e9;for(let t=0.01;t<1;t+=0.0025){const d=Math.abs(conf(B,t).fpr-cA.fpr);if(d<best){best=d;tB=t}}}
+    const cB=conf(B,tB);
+    const tr=(lab,a,b,hint)=>`<p class="small" style="margin:10px 0 2px"><b>${lab}</b> <span class="mute">${hint}</span></p>${row(GA(),a,'bA')}${row(GB(),b,'bB')}`;
+    $('#fOut').innerHTML=tr(T('Falsos positivos','Falsos positivos'),cA.fpr,cB.fpr,T('dos que não reincidiram, % marcados como alto risco','de quienes no reincidieron, % marcados como alto riesgo'))
+      +tr(T('Falsos negativos','Falsos negativos'),cA.fnr,cB.fnr,T('dos que reincidiram, % marcados como baixo risco','de quienes reincidieron, % marcados como bajo riesgo'))
+      +tr(T('Valor preditivo','Valor predictivo'),cA.ppv,cB.ppv,T('dos marcados como alto risco, % que reincidiram','de los marcados como alto riesgo, % que reincidieron'))
+      +(eq?`<p class="small mute" style="margin-top:8px">${T(`Limiar do grupo A: nota ≥ ${Tn} · limiar equivalente do grupo B: probabilidade ≥ ${pct(tB,0)}`,`Umbral del grupo A: puntuación ≥ ${Tn} · umbral equivalente del grupo B: probabilidad ≥ ${pct(tB,0)}`)}</p>`:'');
+    const rf=cB.fpr/Math.max(cA.fpr,1e-3),times=fmt(Math.max(rf,1/rf),1),grp=cB.fpr>cA.fpr?'B':'A';
+    $('#fSay').innerHTML=Math.abs(bA-bB)<0.02?T('Com taxas-base iguais, a mesma nota calibrada produz erros iguais nos dois grupos: o dilema desaparece.','Con tasas base iguales, la misma puntuación calibrada produce errores iguales en los dos grupos: el dilema desaparece.')
+      :eq?T(`Agora os falsos positivos são iguais, mas o valor preditivo diverge (${pct(cA.ppv,0)} × ${pct(cB.ppv,0)}): a mesma classificação “alto risco” passa a significar coisas diferentes, e cada grupo é julgado por um limiar distinto.`,`Ahora los falsos positivos son iguales, pero el valor predictivo diverge (${pct(cA.ppv,0)} × ${pct(cB.ppv,0)}): la misma clasificación “alto riesgo” pasa a significar cosas distintas, y cada grupo se juzga con un umbral diferente.`)
+      :T(`As curvas de calibração coincidem (argumento da Northpointe), mas os falsos positivos do grupo ${grp} são <b>${times} vezes</b> maiores (argumento da ProPublica). Os dois fatos convivem.`,`Las curvas de calibración coinciden (argumento de Northpointe), pero los falsos positivos del grupo ${grp} son <b>${times} veces</b> mayores (argumento de ProPublica). Ambos hechos conviven.`);
+    draw(A,B,tA);
+  }
+  function draw(A,B,tA){
+    const W=cv.width,H=cv.height,L=50,Bm=44,R=12,Tp=12,pw=W-L-R,ph=H-Tp-Bm;const X=n=>L+(n-.5)/10*pw,Y=v=>Tp+ph-v*ph;
+    const mute=C('--mute'),line=C('--line');ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle=line;ctx.strokeRect(L,Tp,pw,ph);ctx.fillStyle=mute;ctx.font='16px "Barlow",sans-serif';ctx.textAlign='right';
+    for(let v=0;v<=1;v+=.25){ctx.fillText(pct(v,0),L-6,Y(v)+4);ctx.strokeStyle=line;ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke()}
+    ctx.textAlign='center';for(let n=1;n<=10;n++)ctx.fillText(n,X(n),Tp+ph+16);
+    ctx.font='17px "Barlow",sans-serif';ctx.fillText(T('Nota de risco →','Puntuación de riesgo →'),L+pw/2,H-8);
+    ctx.save();ctx.translate(14,Tp+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText(T('Reincidência observada','Reincidencia observada'),0,0);ctx.restore();
+    const xt=L+(tA*10)/10*pw;ctx.fillStyle=alpha(C('--mag'),.08);ctx.fillRect(xt,Tp,L+pw-xt,ph);
+    ctx.strokeStyle=C('--mag');ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(xt,Tp);ctx.lineTo(xt,Tp+ph);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=C('--mag');ctx.textAlign='left';ctx.font='600 16px "Barlow",sans-serif';ctx.fillText(T('alto risco','alto riesgo'),xt+6,Tp+16);
+    [[A,C('--ga'),0],[B,C('--gb'),1]].forEach(([P,c,sh])=>{const k=Array(11).fill(0),y=Array(11).fill(0);for(const p of P){const n=Math.min(10,Math.floor(p.s*10)+1);k[n]++;y[n]+=p.y}
+      ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.beginPath();let st=0;for(let n=1;n<=10;n++){if(k[n]<15)continue;const yy=Y(y[n]/k[n]);st?ctx.lineTo(X(n),yy):ctx.moveTo(X(n),yy);st=1}ctx.stroke();
+      for(let n=1;n<=10;n++){if(k[n]<15)continue;ctx.fillStyle=c;ctx.beginPath();sh?ctx.rect(X(n)-4,Y(y[n]/k[n])-4,8,8):ctx.arc(X(n),Y(y[n]/k[n]),4.5,0,7);ctx.fill()}});
+    ctx.lineWidth=1;
+  }
+  ['#fA','#fB','#fT'].forEach(id=>$(id).addEventListener('input',run));$('#fEq').addEventListener('change',run);run();
+  return run;
+}
+
+/* ---------- Painel 5: SHAP e contrafactual ---------- */
+function initExplain(){
+  const money=v=>LANG==='es'?'$ '+(v*1e6).toLocaleString('pt-BR'):'R$ '+(v*1000).toLocaleString('pt-BR');
+  const yrs=v=>v+(v===1?T(' ano',' año'):T(' anos',' años'));
+  const F=[{k:'renda',n:()=>T('Renda mensal','Ingreso mensual'),min:1,max:20,step:.5,v:3.5,u:money},
+    {k:'comp',n:()=>T('Comprometimento da renda','Endeudamiento sobre el ingreso'),min:0,max:80,step:1,v:45,u:v=>v+(LANG==='es'?' %':'%')},
+    {k:'atr',n:()=>T('Atrasos nos últimos 12 meses','Moras en los últimos 12 meses'),min:0,max:8,step:1,v:3,u:v=>v},
+    {k:'emp',n:()=>T('Tempo no emprego atual','Antigüedad en el empleo actual'),min:0,max:25,step:1,v:1,u:yrs},
+    {k:'idade',n:()=>T('Idade','Edad'),min:18,max:75,step:1,v:24,u:v=>v+T(' anos',' años')}];
+  const f=x=>{const [re,co,at,em,id]=x;let z=1.2+1.2*Math.log(re/3)-0.045*(co-30)-0.55*at+0.6*Math.log(1+em)+0.02*(id-35)-0.0008*(id-45)**2-0.03*(co-30)*(at>2?1:0.3);return sig(z)};
+  const r=rng(31);const bg=Array.from({length:300},()=>[Math.min(20,Math.max(1,Math.exp(Math.log(4)+0.6*gauss(r)))),10+60*r(),Math.min(8,Math.round(Math.abs(gauss(r))*1.5)),Math.round(20*r()),Math.round(20+50*r())]);
+  const base=bg.reduce((s,b)=>s+f(b),0)/bg.length;
+  $('#exCtl').innerHTML=`<p class="small" id="exIntro"></p>`+F.map((q,i)=>`<label for="ex${i}"><b id="exl${i}" style="font-weight:inherit"></b> <span id="exv${i}"></span></label><input type="range" id="ex${i}" min="${q.min}" max="${q.max}" step="${q.step}" value="${q.v}">`).join('')+`<button id="exReset" style="margin-top:12px"></button>`;
+  const fact=[1,1,2,6,24,120];
+  function shap(x){const d=x.length,v={};for(let m=0;m<1<<d;m++){let s=0;for(const b of bg){const z=b.map((bv,j)=>(m>>j)&1?x[j]:bv);s+=f(z)}v[m]=s/bg.length}
+    const phi=Array(d).fill(0);for(let i=0;i<d;i++)for(let m=0;m<1<<d;m++){if((m>>i)&1)continue;let k=0;for(let j=0;j<d;j++)k+=(m>>j)&1;phi[i]+=fact[k]*fact[d-k-1]/fact[d]*(v[m|1<<i]-v[m])}return phi}
+  function run(){
+    $('#exIntro').innerHTML=T('<b>Cenário sintético:</b> um modelo caixa-preta de crédito recebe cinco informações. Altere os dados do cliente e observe a decisão e sua explicação.','<b>Escenario sintético:</b> un modelo de crédito de caja negra recibe cinco datos. Cambie los datos del cliente y observe la decisión y su explicación.');
+    $('#exReset').textContent=T('Voltar ao cliente original','Volver al cliente original');
+    const x=F.map((q,i)=>+$('#ex'+i).value);F.forEach((q,i)=>{$('#exl'+i).textContent=q.n();$('#exv'+i).textContent=q.u(x[i])});
+    const p=f(x),phi=shap(x);$('#exP').textContent=pct(p,0);const V=$('#exV');V.textContent=p>=.5?T('Aprovado','Aprobado'):T('Negado','Rechazado');V.className='verdict '+(p>=.5?'y':'n');
+    const mx=Math.max(.15,...phi.map(Math.abs));
+    $('#exBars').innerHTML=F.map((q,i)=>({i,v:phi[i]})).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).map(({i,v})=>`<div class="sr"><span>${F[i].n()}: <b>${F[i].u(x[i])}</b></span><div class="ax">${v>=0?`<i style="left:50%;width:${v/mx*50}%;background:var(--ok)"></i>`:`<i style="right:50%;width:${-v/mx*50}%;background:var(--mag)"></i>`}</div><span class="v" style="color:${v>=0?'var(--ok)':'var(--mag)'}">${v>=0?'+':'−'}${fmt(Math.abs(v)*100,1)} p.p.</span></div>`).join('');
+    $('#exBase').innerHTML=T(`Partida: aprovação média da população = <b>${pct(base,0)}</b>. Somando as contribuições chega-se aos <b>${pct(p,0)}</b> deste cliente.`,`Punto de partida: aprobación media de la población = <b>${pct(base,0)}</b>. Sumando las contribuciones se llega al <b>${pct(p,0)}</b> de este cliente.`);
+    const cf=[];if(p<.5){F.forEach((q,i)=>{let best=null;for(let v=q.min;v<=q.max+1e-9;v+=q.step){const z=x.slice();z[i]=+v.toFixed(2);if(f(z)>=.5){const dist=Math.abs(v-x[i])/(q.max-q.min);if(!best||dist<best.d)best={v:z[i],d:dist}}}if(best)cf.push({i,...best})});cf.sort((a,b)=>a.d-b.d)}
+    const imm=`<span class="tag m" style="margin:0 0 0 6px">${T('característica imutável','característica inmutable')}</span>`;
+    $('#exCf').innerHTML=p>=.5?T('<p class="small">O cliente já seria aprovado. Reduza a renda ou aumente os atrasos para ver contrafactuais.</p>','<p class="small">El cliente ya sería aprobado. Reduzca el ingreso o aumente las moras para ver contrafactuales.</p>')
+      :cf.length?cf.map(c=>T(`<div>Se <b>${F[c.i].n().toLowerCase()}</b> fosse <b>${F[c.i].u(c.v)}</b> (hoje ${F[c.i].u(x[c.i])}) → aprovado${F[c.i].k==='idade'?' '+imm:''}</div>`,`<div>Si <b>${F[c.i].n().toLowerCase()}</b> fuera <b>${F[c.i].u(c.v)}</b> (hoy ${F[c.i].u(x[c.i])}) → aprobado${F[c.i].k==='idade'?' '+imm:''}</div>`)).join('')
+      :T('<p class="small">Nenhuma mudança em uma única variável basta. Seria preciso alterar várias ao mesmo tempo.</p>','<p class="small">Ningún cambio en una sola variable basta. Habría que modificar varias a la vez.</p>');
+  }
+  F.forEach((q,i)=>$('#ex'+i).addEventListener('input',run));$('#exReset').addEventListener('click',()=>{F.forEach((q,i)=>$('#ex'+i).value=q.v);run()});run();
+  return run;
+}
+
+/* ---------- Painel 6: Rashomon ---------- */
+function initRash(){
+  const r=rng(77),N=3000;const D=Array.from({length:N},()=>{const re=gauss(r),cep=0.9*re+Math.sqrt(1-.81)*gauss(r),hi=gauss(r);return{re,cep,hi,y:(re+hi+0.8*gauss(r)>0)?1:0}});
+  const tr=D.slice(0,2000),te=D.slice(2000);
+  const mA=trainLR(tr.map(p=>[p.re,p.hi]),tr.map(p=>p.y)),mB=trainLR(tr.map(p=>[p.cep,p.hi]),tr.map(p=>p.y));
+  const acc=(m,k)=>te.reduce((s,p)=>s+(((m.p(k(p))>=.5)?1:0)===p.y?1:0),0)/te.length;
+  const aA=acc(mA,p=>[p.re,p.hi]),aB=acc(mB,p=>[p.cep,p.hi]);
+  let agree=0;for(const p of te)if((mA.p([p.re,p.hi])>=.5)===(mB.p([p.cep,p.hi])>=.5))agree++;
+  const money=z=>LANG==='es'?'$ '+(Math.round(3200*Math.exp(0.55*z)/50)*50000).toLocaleString('pt-BR'):'R$ '+(Math.round(3200*Math.exp(0.55*z)/50)*50).toLocaleString('pt-BR');
+  const score=z=>Math.round(Math.max(1,Math.min(99,50+20*z)))+'/100';
+  const cepTxt=z=>LANG==='es'?T('','Estrato ')+Math.round(Math.max(1,Math.min(6,3.5+1.3*z))):score(z);
+  const cands=te.filter(p=>Math.abs(p.re-p.cep)>0.35&&(mA.p([p.re,p.hi])>=.5)===(mB.p([p.cep,p.hi])>=.5));let idx=0;
+  function card(name,m,x,labels,a){const p=m.p(x),c=m.ws.map((w,j)=>w*(x[j]-m.mu[j])/m.sd[j]);const mx=Math.max(1,...c.map(Math.abs));
+    return `<div class="card"><h3>${name}</h3><p class="small mute" style="margin:0 0 8px">${T('Acurácia em clientes novos','Exactitud en clientes nuevos')}: <b>${pct(a)}</b></p>
+    <div class="gauge"><span class="big" style="font-size:38px">${pct(p,0)}</span><span class="verdict ${p>=.5?'y':'n'}">${p>=.5?T('Aprovado','Aprobado'):T('Negado','Rechazado')}</span></div>
+    <p class="small" style="margin:10px 0 4px"><b>${T('Explicação: o que pesou na decisão','Explicación: qué pesó en la decisión')}</b></p><div class="shap">${c.map((v,j)=>`<div class="sr" style="grid-template-columns:150px minmax(0,1fr) 56px"><span>${labels[j]}</span><div class="ax">${v>=0?`<i style="left:50%;width:${v/mx*50}%;background:var(--ok)"></i>`:`<i style="right:50%;width:${-v/mx*50}%;background:var(--mag)"></i>`}</div><span class="v" style="color:${v>=0?'var(--ok)':'var(--mag)'}">${v>=0?'+':'−'}${fmt(Math.abs(v),1)}</span></div>`).join('')}</div></div>`}
+  function run(){const p=cands[idx%cands.length];
+    $('#rsPerson').innerHTML=`<h3>${T('Cliente sorteado','Cliente sorteado')}</h3><table><tbody><tr><td>${T('Renda','Ingreso')}</td><td class="n">${money(p.re)}</td></tr><tr><td>${T('Índice socioeconômico do CEP','Estrato socioeconómico del barrio')}</td><td class="n">${cepTxt(p.cep)}</td></tr><tr><td>${T('Histórico de pagamentos','Historial de pagos')}</td><td class="n">${score(p.hi)}</td></tr><tr><td>${T('Pagou de fato?','¿Pagó en realidad?')}</td><td class="n">${p.y?T('Sim','Sí'):T('Não','No')}</td></tr></tbody></table>`;
+    $('#rsOut').innerHTML=card('Modelo A',mA,[p.re,p.hi],[T('Renda','Ingreso'),T('Histórico','Historial')],aA)+card('Modelo B',mB,[p.cep,p.hi],[T('CEP','Estrato'),T('Histórico','Historial')],aB);
+    $('#rsSay').innerHTML=T(`Os dois modelos têm acurácia muito próxima (${pct(aA)} × ${pct(aB)}) e concordam em <b>${pct(agree/te.length,0)}</b> das decisões. Mas, para o mesmo cliente, um atribui a decisão à <b>renda</b> e o outro ao <b>CEP</b>. Pela explicação, não se sabe qual modelo está de fato em operação.`,`Los dos modelos tienen una exactitud muy cercana (${pct(aA)} × ${pct(aB)}) y coinciden en el <b>${pct(agree/te.length,0)}</b> de las decisiones. Pero, para el mismo cliente, uno atribuye la decisión al <b>ingreso</b> y el otro al <b>estrato</b>. Por la explicación, no se sabe qué modelo está realmente en operación.`);}
+  $('#rsNext').addEventListener('click',()=>{idx++;run()});run();
+  return run;
+}
+
+/* ---------- Colômbia: referências ---------- */
+function initCol(){
+  let open=false;const b=$('#hintBtn');
+  const set=()=>{$('#hints').classList.toggle('on',open);b.textContent=open?T('Ocultar referências','Ocultar referencias'):T('Mostrar referências para o debate','Mostrar referencias para el debate')};
+  b.addEventListener('click',()=>{open=!open;set()});set();
+  return set;
+}
+
+/* ---------- idioma: aplicar ---------- */
+function applyLang(){
+  document.documentElement.lang=LANG==='es'?'es':'pt-BR';
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return(!p||p.closest('script,style,svg,[data-dyn]'))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
+  let n;while(n=w.nextNode()){if(n.__pt===undefined)n.__pt=n.nodeValue;const raw=n.__pt,k=raw.replace(/\s+/g,' ').trim();if(!k)continue;const tr=LANG==='es'?ES[k]:null;n.nodeValue=tr?raw.match(/^\s*/)[0]+tr+raw.match(/\s*$/)[0]:raw}
+  document.querySelectorAll('.langsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===LANG)));
+  $('#langBtn').textContent=LANG==='es'?'Português':'Español';
+  document.title=T('Viés e XAI para o Direito','Sesgo y XAI para el Derecho');
+  for(const k in relang){try{relang[k]()}catch(e){console.error(e)}}
+}
+function setLang(l){LANG=l;try{localStorage.setItem('xai-lang',l)}catch(e){}applyLang()}
+document.querySelectorAll('.langsw button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+$('#langBtn').addEventListener('click',()=>setLang(LANG==='es'?'pt':'es'));
+
+/* ---------- navegação ---------- */
+const inits={imb:initImb,proxy:initProxy,models:initModels,fair:initFair,explain:initExplain,rash:initRash,col:initCol},done={};
+function boot(id){if(id&&inits[id]&&!done[id]){done[id]=1;try{const f=inits[id]();if(f)relang[id]=f}catch(e){console.error(e)}}}
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+function show(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle('on',k===cur));$('#count').textContent=`${cur+1} / ${slides.length}`;$('#prog').style.width=(cur+1)/slides.length*100+'%';boot(slides[cur].dataset.init);try{localStorage.setItem('xai-slide',cur)}catch(e){}}
+const stage=$('#stage');
+function fit(){const flow=innerWidth<700;document.body.classList.toggle('flow',flow);if(flow){stage.style.transform='';slides.forEach(s=>boot(s.dataset.init));return}const s=Math.min(innerWidth/1280,(innerHeight-56)/720);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+$('#prev').addEventListener('click',()=>show(cur-1));$('#next').addEventListener('click',()=>show(cur+1));
+$('#notesBtn').addEventListener('click',()=>document.body.classList.toggle('shownotes'));
+function fs(){try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+$('#fsBtn').addEventListener('click',fs);
+document.addEventListener('keydown',e=>{const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1)}
+  else if(e.key==='n'||e.key==='N')document.body.classList.toggle('shownotes');else if(e.key==='f'||e.key==='F')fs();else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1)});
+addEventListener('resize',fit);
+let start=0;try{start=+localStorage.getItem('xai-slide')||0}catch(e){}
+const hm=location.hash.match(/^#s(\d+)$/);if(hm)start=+hm[1]-1;
+const lm=location.hash.match(/^#es$/);if(lm)LANG='es';
+fit();show(start);if(LANG==='es')applyLang();
+}
+</script>
+</body>
+</html>
